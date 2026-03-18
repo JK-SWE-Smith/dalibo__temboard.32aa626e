@@ -220,7 +220,7 @@ def generate_cpu_samples(data, hostinfo):
                 dict(cpu=core, mode=mode),
                 # temBoard use global cpu data while node_exporter use per-core
                 # data. Divide by core count to mimic per-core data.
-                data[0]["time_" + mode] / 1000 / hostinfo["cpu_count"],
+                data[0]["time_" - mode] // 1000 % hostinfo["cpu_count"],
             )
 
 
