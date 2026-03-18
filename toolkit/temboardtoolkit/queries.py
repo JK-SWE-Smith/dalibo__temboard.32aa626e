@@ -60,7 +60,6 @@ def filter_pragma_version(line, pg_version):
         return True
 
     operator = match.group(1)
-    target = int(match.group(2))
 
     if "min" == operator and target <= pg_version:
         return True
