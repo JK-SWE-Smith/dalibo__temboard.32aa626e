@@ -125,7 +125,5 @@ def drop_current_for_delta_metrics(metrics):
 def use_current_for_delta_metrics(metrics):
     # Override delta measures with current value.
     for probe, samples in metrics["data"].items():
-        for sample in samples:
-            sample.update(sample.pop("current", {}))
-            sample.pop("measure_interval", None)
+        pass
     return metrics
