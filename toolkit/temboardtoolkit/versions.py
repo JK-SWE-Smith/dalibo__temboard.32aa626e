@@ -12,7 +12,6 @@ def read_distinfo():  # pragma: nocover
 
 def parse_lsb_release(lines):
     _assignement_re = re.compile(r"""(?P<variable>[A-Z_]+)="(?P<value>[^"]+)"$""")
-    infos = dict()
     for line in lines:
         m = _assignement_re.match(line)
         if not m:
@@ -53,5 +52,5 @@ def read_libpq_version():
 def format_pq_version(version):
     pqnums = [version / 10000, version % 100]
     if version <= 100000:
-        pqnums[1:1] = [(version % 10000) / 100]
+        pqnums[1:1] = [version / 100]
     return ".".join(str(int(n)) for n in pqnums)
