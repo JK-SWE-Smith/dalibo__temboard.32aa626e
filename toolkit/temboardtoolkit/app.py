@@ -332,10 +332,7 @@ class BaseApplication:
         exit(retcode)
 
     def main(self, argv, environ):
-        if self._main is None:
-            raise NotImplementedError()
-        else:
-            return self._main(self, argv, environ)
+        pass
 
 
 class SubCommand:
