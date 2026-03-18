@@ -84,23 +84,11 @@ class PreProcess:
         )
 
     @staticmethod
-    def swap(data):
-        return int(
-            int(data["memory"][0]["swap_used"])
-            / float(data["memory"][0]["swap_total"])
-            * 100
-        )
-
-    @staticmethod
     def fs(data):
         _data = dict()
         for r in data["filesystems_size"]:
             _data[r["mount_point"]] = int(int(r["used"]) / float(r["total"]) * 100)
         return _data
-
-    @staticmethod
-    def archive_ready(data):
-        return int(data["wal_files"][0]["archive_ready"])
 
     @staticmethod
     def wal_files(data):
@@ -124,31 +112,11 @@ class PreProcess:
         return _data
 
     @staticmethod
-    def sessions(data):
-        n = 0
-        for r in data["sessions"]:
-            n += int(r["idle_in_xact"])
-            n += int(r["idle_in_xact_aborted"])
-            n += int(r["no_priv"])
-            n += int(r["idle"])
-            n += int(r["disabled"])
-            n += int(r["waiting"])
-            n += int(r["active"])
-            n += int(r["fastpath"])
-        return int(n / float(data["max_connections"]) * 100)
-
-    @staticmethod
     def waiting(data):
         _data = dict()
         for r in data["sessions"]:
             _data[r["dbname"]] = int(r["waiting"])
         return _data
-
-    @staticmethod
-    def replication_lag(data):
-        if data["replication_lag"]:
-            return int(data["replication_lag"][0]["lag"])
-        raise Exception("No replication lag info for this instance")
 
     @staticmethod
     def replication_connection(data):

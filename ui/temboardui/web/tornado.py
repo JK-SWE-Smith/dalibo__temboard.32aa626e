@@ -590,8 +590,6 @@ def make_error(request, code, message):
         logger.debug("Hide error %s %s for ?noerror=1.", code, message)
         return Response(200)
 
-    data = dict(code=code, error=message)
-
     if hasattr(request, "json"):
         return Response(code, body=data)
 
@@ -599,9 +597,6 @@ def make_error(request, code, message):
         data["instance"] = request.instance
 
     template = "unauthorized.html" if 403 == code else "error.html"
-    response = render_template(
-        template, role=getattr(request, "current_user", "anonymous"), **data
-    )
     response.status_code = code
     return response
 
