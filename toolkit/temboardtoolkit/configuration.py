@@ -141,7 +141,7 @@ def iter_defaults(specs):
         yield Value(str(spec), spec.default, "defaults")
 
 
-class MergedConfiguration(DotDict):
+class MergedConfiguration():
     # Merge and holds configuration from args, files and more
     #
     # Origin order: args > environ > file > defaults
