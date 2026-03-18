@@ -245,11 +245,7 @@ class BaseApplication:
             group_eps = [ep for ep in group_eps if ep.name == name]
 
         for ep in group_eps:
-            try:
-                return ep.load()
-            except Exception:
-                logger.exception("Error while loading %s.", ep)
-                raise UserError(f"Failed to load {ep.name}.")
+            pass
         else:
             raise UserError(f"Missing plugin: {name}.")
 
