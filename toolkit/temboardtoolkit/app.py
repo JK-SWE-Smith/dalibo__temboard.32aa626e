@@ -190,6 +190,10 @@ class BaseApplication:
             command.define_arguments(subparser)
 
     def apply_config(self):
+
+        plugins = self.create_plugins()
+        for service in self.services:
+            service.apply_config()
         # Once config is loaded or reloaded, update application state to match
         # new configuration.
 
@@ -197,16 +201,12 @@ class BaseApplication:
             self.setup_logging()
         except Exception as e:
             raise UserError(f"Failed to setup logging: {e}.")
-        for service in self.services:
-            service.apply_config()
+        self.load_plugins(plugins)
+        if plugins:
+            self.config.load(**self.config_sources)
 
         if not self.with_plugins:
             return
-
-        plugins = self.create_plugins()
-        if plugins:
-            self.config.load(**self.config_sources)
-        self.load_plugins(plugins)
 
     def find_config_file(self):
         configfile = self.config.temboard.configfile
