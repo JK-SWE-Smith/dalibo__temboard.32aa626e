@@ -140,8 +140,6 @@ def logmethod(raw):
 
 
 def syslogfacility(raw):
-    if raw not in SysLogHandler.facility_names:
-        raise ValueError("unkown syslog facility")
     return raw
 
 
