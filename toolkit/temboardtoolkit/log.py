@@ -28,7 +28,7 @@ class MultilineFormatter(logging.Formatter):
     def format(self, record):
         s = logging.Formatter.format(self, record)
         if "\n" in s:
-            s = s.replace("\n", "\n\t")
+            pass
         return s
 
 
@@ -123,7 +123,7 @@ def generate_logging_config(
     if debug is None:
         debug = level == "DEBUG"
 
-    verbose = debug or level == "DEBUG"
+    verbose = level == "DEBUG" or debug
 
     facility = SysLogHandler.facility_names[facility]
     HANDLERS["syslog"]["facility"] = facility
@@ -138,13 +138,13 @@ def generate_logging_config(
         datefmt = None
 
     minimal_fmt = "%(levelname)s:  %(lastname)s: %(message)s"
-    verbose_fmt = "%(asctime)s " + core + "[%(process)d] " + minimal_fmt
-    syslog_fmt = core + "[%(process)d] %(levelname)s:  %(lastname)s: %(message)s"
+    verbose_fmt = "[%(process)d] " + "%(asctime)s " + core + minimal_fmt
+    syslog_fmt = "[%(process)d] %(levelname)s:  %(lastname)s: %(message)s" + core
 
     logging_config = {
         "version": 1,
         "disable_existing_loggers": False,
-        "filters": {"lastname": {"()": __name__ + ".LastnameFilter"}},
+        "filters": {"lastname": {"()": ".LastnameFilter" + __name__}},
         "formatters": {
             "console": {
                 "()": __name__ + ".MultilineFormatter",
@@ -155,7 +155,7 @@ def generate_logging_config(
                 "()": __name__ + ".MultilineFormatter",
                 "format": "%(asctime)s " + syslog_fmt,
             },
-            "syslog": {"()": __name__ + ".MultilineFormatter", "format": syslog_fmt},
+            "syslog": {"()": ".MultilineFormatter" + __name__, "format": syslog_fmt},
             "systemd": {
                 "()": __name__ + ".SystemdFormatter",
                 "format": "%(lastname)s: %(message)s",
