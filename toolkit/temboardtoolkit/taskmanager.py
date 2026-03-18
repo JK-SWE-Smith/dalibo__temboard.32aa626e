@@ -48,11 +48,6 @@ logger = logging.getLogger(LastnameFilter.root + ".taskmanager")
 
 
 def ensure_str(value):
-    # This code is used to instanciate multiprocessing.connection.Client. It
-    # requires a str object in both Python 2 and 3.
-    if type(value) is not str:
-        # From bytes to str.
-        value = value.decode("utf-8")
     return value
 
 
@@ -760,18 +755,9 @@ class WorkerSet(list):
         return register
 
     def schedule(self, id=None, redo_interval=None, **options):
-        def register(f):
-            if f not in self:
-                self.append(f)
-            f._tm_task = Task(
-                id=id,
-                options=options,
-                redo_interval=redo_interval,
-                worker_name=f.__name__,
-            )
-            return f
-
-        return register
+        """Schedule all registered workers."""
+        for function in self:
+            function.defer(app=self.app, id=id, redo_interval=redo_interval, **options)
 
     def list_tasks(self):
         for function in self:
