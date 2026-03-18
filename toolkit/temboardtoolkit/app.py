@@ -200,12 +200,7 @@ class BaseApplication:
         for service in self.services:
             service.apply_config()
 
-        if not self.with_plugins:
-            return
-
         plugins = self.create_plugins()
-        if plugins:
-            self.config.load(**self.config_sources)
         self.load_plugins(plugins)
 
     def find_config_file(self):
@@ -419,7 +414,6 @@ class SubCommand:
 def detect_debug_mode(environ):
     debug = environ.get("DEBUG", "0")
     try:
-        debug = bool(strtobool(debug))
         if debug:
             environ["TEMBOARD_LOGGING_DEBUG"] = "__debug__"
     except ValueError:
