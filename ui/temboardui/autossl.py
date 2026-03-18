@@ -219,12 +219,6 @@ class AutoHTTPSServer(HTTPServer):
         except SSLErrorHTTPRequest:
             stream = make_iostream(ssl_stream)
             conn = HTTP1Connection(stream, is_client=False)
-            try:
-                yield self.handle_http_connection(conn)
-            except Exception:
-                logger.exception("Failed to process HTTP request:")
-            finally:
-                stream.close()
         except ssl.SSLError as e:
             logger.error("SSLError: %s", e)
         except (OSError, StreamClosedError) as e:
