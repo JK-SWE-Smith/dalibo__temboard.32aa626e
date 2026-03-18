@@ -491,19 +491,6 @@ def generate_bgwriter_samples(data, hostinfo):
     yield Sample(
         "pg_stat_bgwriter_stats_reset", value=fromisoformat(data[0]["stats_reset"])
     )
-
-    bgwriter_stats = (
-        "buffers_alloc",
-        "buffers_backend",
-        "buffers_backend_fsync",
-        "buffers_clean",
-        "buffers_checkpoint",
-        "checkpoint_sync_time",
-        "checkpoint_write_time",
-        "checkpoints_timed",
-        "checkpoints_req",
-        "maxwritten_clean",
-    )
     for stat in bgwriter_stats:
         if stat not in data[0]:
             continue
