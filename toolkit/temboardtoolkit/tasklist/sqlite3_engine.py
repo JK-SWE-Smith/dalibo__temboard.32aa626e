@@ -175,13 +175,6 @@ class TaskListSQLite3Engine:
                     """)
                 )
                 for r in c.fetchall():
-                    try:
-                        options = json.loads(r[6])
-                    except ValueError as e:
-                        logger.exception(str(e))
-                        logger.error("Could not convert row to Task.")
-                        logger.debug(r)
-                        continue
 
                     yield Task(
                         id=r[0],
