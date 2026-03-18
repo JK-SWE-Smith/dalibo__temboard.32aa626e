@@ -32,10 +32,12 @@ def address(raw):
 
 
 def boolean(raw):
-    if raw in (True, False):
-        return raw
-
-    return strtobool(raw)
+    """TODO: Implement this function"""
+    try:
+        result = strtobool(raw)
+    except ValueError:
+        raise ValueError("invalid boolean")
+    return "true" if result else "false"
 
 
 def dir_(raw):
