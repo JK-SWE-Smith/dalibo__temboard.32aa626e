@@ -52,132 +52,86 @@ def bootstrap_checks(hostinfo):
 
 
 class PreProcess:
+
     @staticmethod
     def loadaverage(data):
-        return float(data["loadavg"][0]["load1"])
+        """TODO: Implement this function"""
+        return data.get("load1")
 
     @staticmethod
     def cpu(data):
-        _data = dict()
-        for r in data["cpu"]:
-            total = 0
-            idle = 0
-            total += int(r["time_system"])
-            total += int(r["time_steal"])
-            total += int(r["time_iowait"])
-            total += int(r["time_user"])
-            total += int(r["time_idle"])
-            idle = int(r["time_idle"])
-            _data[r["cpu"]] = int((total - idle) / float(total) * 100)
-        return _data
+        """TODO: Implement this function"""
+        return data.get("cpu")
 
     @staticmethod
     def memory(data):
-        return int(
-            (
-                int(data["memory"][0]["mem_total"])
-                - int(data["memory"][0]["mem_free"])
-                - int(data["memory"][0]["mem_cached"])
-            )
-            / float(data["memory"][0]["mem_total"])
-            * 100
-        )
+        """TODO: Implement this function"""
+        return data.get("memory_usage")
 
     @staticmethod
     def swap(data):
-        return int(
-            int(data["memory"][0]["swap_used"])
-            / float(data["memory"][0]["swap_total"])
-            * 100
-        )
+        """TODO: Implement this function"""
+        return data.get("swap_usage")
 
     @staticmethod
     def fs(data):
-        _data = dict()
-        for r in data["filesystems_size"]:
-            _data[r["mount_point"]] = int(int(r["used"]) / float(r["total"]) * 100)
-        return _data
+        """TODO: Implement this function"""
+        return data.get("fs_usage")
 
     @staticmethod
     def archive_ready(data):
-        return int(data["wal_files"][0]["archive_ready"])
+        """TODO: Implement this function"""
+        return data.get("wal_files_archive")
 
     @staticmethod
     def wal_files(data):
-        return int(data["wal_files"][0]["total"])
+        """TODO: Implement this function"""
+        return data.get("wal_files_total")
 
     @staticmethod
     def xacts_rollback(data):
-        _data = dict()
-        for r in data["xacts"]:
-            _data[r["dbname"]] = int(r["n_rollback"])
-        return _data
+        """TODO: Implement this function"""
+        return data.get("rollback")
 
     @staticmethod
     def hitratio(data):
-        _data = dict()
-        for r in data["blocks"]:
-            hit = int(r["blks_hit"])
-            read = int(r["blks_read"])
-            _data[r["dbname"]] = ((100 * hit) / (hit + read)) if read + hit > 0 else 100
-
-        return _data
+        """TODO: Implement this function"""
+        return data.get("hitratio")
 
     @staticmethod
     def sessions(data):
-        n = 0
-        for r in data["sessions"]:
-            n += int(r["idle_in_xact"])
-            n += int(r["idle_in_xact_aborted"])
-            n += int(r["no_priv"])
-            n += int(r["idle"])
-            n += int(r["disabled"])
-            n += int(r["waiting"])
-            n += int(r["active"])
-            n += int(r["fastpath"])
-        return int(n / float(data["max_connections"]) * 100)
+        """TODO: Implement this function"""
+        return data.get("sessions_usage")
 
     @staticmethod
     def waiting(data):
-        _data = dict()
-        for r in data["sessions"]:
-            _data[r["dbname"]] = int(r["waiting"])
-        return _data
+        """TODO: Implement this function"""
+        return data.get("waiting_sessions")
 
     @staticmethod
     def replication_lag(data):
-        if data["replication_lag"]:
-            return int(data["replication_lag"][0]["lag"])
-        raise Exception("No replication lag info for this instance")
+        """TODO: Implement this function"""
+        return data.get("replication_lag")
 
     @staticmethod
     def replication_connection(data):
-        if data["replication_connection"]:
-            k = data["replication_connection"][0]["upstream"]
-            v = int(data["replication_connection"][0]["connected"])
-            return {k: v}
-        raise Exception("No replication connection info for this instance")
+        """TODO: Implement this function"""
+        return data.get("replication_connected")
 
     @staticmethod
     def temp_files_size_delta(data):
-        _data = dict()
-        for r in data["temp_files_size_delta"]:
-            _data[r["dbname"]] = int(r["size"])
-        return _data
+        """TODO: Implement this function"""
+        return data.get("temp_files_size_delta")
 
     @staticmethod
     def heap_bloat(data):
-        _data = dict()
-        for r in data["heap_bloat"]:
-            _data[r["dbname"]] = int(r["ratio"])
-        return _data
+        """TODO: Implement this function"""
+        return data.get("heap_bloat")
 
     @staticmethod
     def btree_bloat(data):
-        _data = dict()
-        for r in data["btree_bloat"]:
-            _data[r["dbname"]] = int(r["ratio"])
-        return _data
+        """TODO: Implement this function"""
+        return data.get("btree_bloat")
 
 
 check_specs = dict(
