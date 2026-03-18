@@ -191,13 +191,6 @@ class AutoHTTPSServer(HTTPServer):
                 return connection.close()
             else:
                 raise
-        try:
-            io_loop = self.io_loop
-            kw = dict(io_loop=io_loop)
-        except AttributeError:
-            # We are on Tornado 5+. Just don't pass ioloop
-            kw = {}
-            io_loop = IOLoop.current()
 
         try:
             stream = EasySSLIOStream(
@@ -206,7 +199,6 @@ class AutoHTTPSServer(HTTPServer):
                 read_chunk_size=self.read_chunk_size,
                 **kw,
             )
-            future = self.handle_stream(stream, address)
             if future is not None:
                 io_loop.add_future(future, lambda f: f.result())
         except Exception:
