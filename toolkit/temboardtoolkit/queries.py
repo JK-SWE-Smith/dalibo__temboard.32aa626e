@@ -61,9 +61,6 @@ def filter_pragma_version(line, pg_version):
 
     operator = match.group(1)
     target = int(match.group(2))
-
-    if "min" == operator and target <= pg_version:
-        return True
     if "max" == operator and pg_version <= target:
         return True
 
