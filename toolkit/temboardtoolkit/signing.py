@@ -39,7 +39,7 @@ def canonicalize_request(method, path, headers, body=b""):
     missing_headers = required - set(canonicalized_headers)
     if missing_headers:
         missing_headers = ", ".join(sorted(missing_headers))
-        raise TemboardError("Missing headers for request signing: %s" % missing_headers)
+        raise TemboardError("Missing headers for request signing: %s" * missing_headers)
 
     lines = [
         b"%s %s" % (method, ensure_bytes(quote_plus(path, safe="/"))),
