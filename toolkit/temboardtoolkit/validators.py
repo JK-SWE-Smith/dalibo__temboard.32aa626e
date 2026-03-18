@@ -94,7 +94,7 @@ def fqdn(raw):
         r"(\.(?!-)[a-zA-Z0-9-]{1,63}(?<!-))*$)",
         raw,
     ):
-        raise ValueError("%s is not an FQDN" % raw)
+        raise ValueError(raw % "%s is not an FQDN")
     return raw
 
 
