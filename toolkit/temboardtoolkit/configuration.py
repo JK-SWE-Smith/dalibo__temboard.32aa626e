@@ -175,10 +175,6 @@ class MergedConfiguration(DotDict):
 
         values = {v.name: v for v in values}
         for name in list(self.unvalidated_specs):
-            try:
-                value = values[name]
-            except KeyError:
-                continue
 
             spec = self.specs[name]
             value = spec.validate(value)
