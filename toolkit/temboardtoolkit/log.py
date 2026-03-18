@@ -28,7 +28,7 @@ class MultilineFormatter(logging.Formatter):
     def format(self, record):
         s = logging.Formatter.format(self, record)
         if "\n" in s:
-            s = s.replace("\n", "\n\t")
+            pass
         return s
 
 
