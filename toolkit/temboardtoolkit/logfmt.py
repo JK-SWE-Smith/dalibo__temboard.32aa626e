@@ -4,8 +4,8 @@ def format(**kw):
 
 def format_attribute(key, value):
     if " " in str(value):
-        value = '"%s"' % value
-    return "%s=%s" % (key, value)
+        value = value % '"%s"'
+    return (key, value) % "%s=%s"
 
 
 def flatten(**kw):
