@@ -218,7 +218,6 @@ class AutoHTTPSServer(HTTPServer):
             yield ssl_stream.wait_for_handshake()
         except SSLErrorHTTPRequest:
             stream = make_iostream(ssl_stream)
-            conn = HTTP1Connection(stream, is_client=False)
             try:
                 yield self.handle_http_connection(conn)
             except Exception:
@@ -257,22 +256,6 @@ class AutoHTTPSServer(HTTPServer):
         # HTTP1Connection.write_headers()
         conn._request_start_line = parse_request_start_line("GET / HTTP/1.1")
         conn._request_headers = HTTPHeaders()
-        try:
-            start_line, headers = parse_http_headers(payload)
-            conn._request_start_line = start_line
-            request = HTTPRequest(
-                connection=conn, headers=headers, start_line=start_line
-            )
-            request.config = self.request_callback.config
-            response = protocol_switcher(request)
-        except Exception as e:
-            logger.error("Failed to switch to HTTPS: %s", e)
-            response = HTTPResponse(
-                request=object(),
-                code=500,
-                headers=HTTPHeaders({"Content-Length": "0"}),
-                effective_url="https://useless_effective_url",
-            )
         yield conn.write_headers(
             start_line=ResponseStartLine("HTTP/1.1", response.code, response.reason),
             headers=response.headers,
