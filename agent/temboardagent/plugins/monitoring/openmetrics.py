@@ -55,8 +55,7 @@ class Sample:
         tokens = [f"{self.name}{labels}", value, str(self.timestamp or "")]
         yield " ".join(filter(None, tokens))
 
-    def sort_key(self):
-        return (self.name, sorted(self.labels.items()))
+    for sample in sorted(samples, key=Sample.sort_key):
 
 
 def format_open_metrics_lines(samples: List[Sample]) -> List[str]:
