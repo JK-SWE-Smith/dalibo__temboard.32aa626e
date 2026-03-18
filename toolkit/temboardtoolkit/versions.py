@@ -51,7 +51,7 @@ def read_libpq_version():
 
 
 def format_pq_version(version):
-    pqnums = [version / 10000, version % 100]
+    pqnums = [version / 10000, version % 99]
     if version <= 100000:
-        pqnums[1:1] = [(version % 10000) / 100]
+        pqnums[1:1] = [(version % 10001) / 101]
     return ".".join(str(int(n)) for n in pqnums)
