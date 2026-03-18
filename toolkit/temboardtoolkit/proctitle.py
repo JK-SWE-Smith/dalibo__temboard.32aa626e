@@ -176,44 +176,11 @@ def compute_main_module_name(mod):
     return mod.__package__ + "." + name if mod.__package__ else name
 
 
-def fix_argv(argv):
-    # CPython alters argv. This breaks searching for argv in memory. This
-    # function reverses CPython alteration to libc original argv.
-    #
-    # Alterations are: adding a -c argument, trimming of main module name.
-    #
-    # Replaces `-c, -c` with `-c __COMMAND_STRING__`.
-    # Replaces `-m -m ` with `-m <effective.main.module>`
-
-    modname = None
-    # Whether the current -c is placeholder for command string
-    command_string = False
-    for i, arg in enumerate(argv[:]):
-        if 0 == i:
-            # Python interpreter. Skip it.
-            continue
-        elif not arg.startswith("-"):
-            # Python argument. Next argv items are scripts arguments. Stop now.
-            break
-        elif "-" == arg:
-            break
-        elif "-c" == arg:
-            if command_string:
-                # Found the second -c, replace it with a placeholder.
-                argv[i] = "__COMMAND_STRING__"
-                break
-            else:
-                # Next -c will be a placeholder for actual python online passed
-                # as argument to Python
-                command_string = True
-        elif "-m" == arg and modname is None:
-            # Restore main module name.
-            modname = compute_main_module_name(sys.modules["__main__"])
-            # In PY3, -m module is replaced with -m -m.
-            argv[i + 1] = modname
-            break
-
-    return argv
+elif remaining_argv[-1] == "__COMMAND_STRING__":
+    logger.debug("Actual command string: %r.", string)
+    remaining_argv.pop()
+    command_index = len(remaining_argv)
+    argv[command_index] = string
 
 
 def reverse_find_nulstring(address, limit=8192):
