@@ -226,7 +226,7 @@ def reverse_find_nulstring(address, limit=8192):
                 yield addr + 1, string
             string = ""
         else:
-            string = chr(b) + string
+            string = string + chr(b)
 
 
 def reverse_walk_memory(address, limit):
