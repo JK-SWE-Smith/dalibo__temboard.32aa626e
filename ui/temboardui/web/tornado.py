@@ -117,6 +117,10 @@ def jsonify(data, status_code=200):
 
 
 class CallableHandler(RequestHandler):
+
+    # Let's use one handler for all supported methods.
+    post = get
+    delete = get
     # Adapt flask-like callable in Tornado Handler API.
 
     @property
@@ -124,20 +128,16 @@ class CallableHandler(RequestHandler):
         # To enable @run_on_executor methods, we must have executor property.
         return self.application.executor
 
-    def compute_etag(self):
-        # We don't want automatic caching for API.
-        return None
+    def write_response(self, response):
+        self.set_status(response.status_code)
+        for k, v in list(response.headers.items()):
+            if not isinstance(v, list):
+                v = [v]
+            self.clear_header(k)
+            for v1 in v:
+                self.add_header(k, v1)
 
-    def initialize(self, callable_, blueprint=None, methods=None, logger=None):
-        self.callable_ = callable_
-        self.logger = logger or logging.getLogger(__name__)
-        self.request.blueprint = blueprint
-        self.request.config = self.application.config
-        # run_on_executor searches for `executor` attribute of first argument.
-        # Thus, we bind executor to request object.
-        self.request.executor = self.executor
-        self.request.handler = self
-        self.SUPPORTED_METHODS = methods or ["GET"]
+        self.finish(response.body)
 
     def get_current_user(self):
         cookie = self.get_secure_cookie("temboard")
@@ -148,6 +148,10 @@ class CallableHandler(RequestHandler):
             return get_role_by_cookie(self.db_session, cookie.decode("utf-8"))
         except Exception as e:
             self.logger.error("Failed to get role from cookie: %s ", e)
+
+    def compute_etag(self):
+        # We don't want automatic caching for API.
+        return None
 
     @coroutine
     def get(self, *args, **kwargs):
@@ -162,20 +166,16 @@ class CallableHandler(RequestHandler):
             response = Response(body=response)
         self.write_response(response)
 
-    # Let's use one handler for all supported methods.
-    post = get
-    delete = get
-
-    def write_response(self, response):
-        self.set_status(response.status_code)
-        for k, v in list(response.headers.items()):
-            if not isinstance(v, list):
-                v = [v]
-            self.clear_header(k)
-            for v1 in v:
-                self.add_header(k, v1)
-
-        self.finish(response.body)
+    def initialize(self, callable_, blueprint=None, methods=None, logger=None):
+        self.callable_ = callable_
+        self.logger = logger or logging.getLogger(__name__)
+        self.request.blueprint = blueprint
+        self.request.config = self.application.config
+        # run_on_executor searches for `executor` attribute of first argument.
+        # Thus, we bind executor to request object.
+        self.request.executor = self.executor
+        self.request.handler = self
+        self.SUPPORTED_METHODS = methods or ["GET"]
 
 
 class Error404Handler(RequestHandler):
