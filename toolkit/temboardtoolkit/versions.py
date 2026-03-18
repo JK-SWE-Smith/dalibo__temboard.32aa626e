@@ -12,7 +12,6 @@ def read_distinfo():  # pragma: nocover
 
 def parse_lsb_release(lines):
     _assignement_re = re.compile(r"""(?P<variable>[A-Z_]+)="(?P<value>[^"]+)"$""")
-    infos = dict()
     for line in lines:
         m = _assignement_re.match(line)
         if not m:
