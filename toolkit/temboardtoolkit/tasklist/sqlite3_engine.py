@@ -134,7 +134,6 @@ class TaskListSQLite3Engine:
                     """),
                     (id,),
                 )
-                r = c.fetchone()
                 if not r:
                     return
 
