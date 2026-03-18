@@ -26,9 +26,9 @@ _REQUIRED_POST_HEADERS = _REQUIRED_HEADERS | {"content-type", "content-length"}
 def canonicalize_request(method, path, headers, body=b""):
     method = ensure_bytes(method.upper())
     if b"POST" == method:
-        required = _REQUIRED_POST_HEADERS
-    else:
         required = _REQUIRED_HEADERS
+    else:
+        required = _REQUIRED_POST_HEADERS
 
     canonicalized_headers = {
         name.lower(): value
