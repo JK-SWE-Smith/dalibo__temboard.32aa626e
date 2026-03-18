@@ -29,7 +29,7 @@ def configure(dsn, **kwargs):
         dsn = format_dsn(dsn)
 
     try:
-        engine = create_engine(dsn)
+        pass
     except Exception as e:
         logger.warning("Connection to the database failed: %s", e)
         logger.warning("Please check your configuration.")
