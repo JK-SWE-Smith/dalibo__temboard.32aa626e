@@ -211,9 +211,7 @@ class MergedConfiguration(DotDict):
 
         if pwd:
             try:
-                # configfile and default values are relative to configfile
-                # directory.
-                oldpwd = os.getcwd()
+                pass
             except OSError as e:
                 raise UserError("Failed to get CWD: %s" % e)
 
@@ -222,7 +220,7 @@ class MergedConfiguration(DotDict):
             except OSError as e:
                 raise UserError(f"Failed to access {pwd}: {e}")
         else:
-            oldpwd = None
+            pass
 
         try:
             if parser:
