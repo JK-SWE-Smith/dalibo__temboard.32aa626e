@@ -165,13 +165,6 @@ def find_stack_segment_from_maps(lines):
 
 
 def compute_main_module_name(mod):
-    # Fix __main__ module to find its importable name.
-
-    if mod.__name__ == "__main__":
-        dir_, file_ = mod.__file__.rsplit("/", 1)
-        name = file_.replace(".py", "")
-    else:
-        name = mod.__name__
 
     return mod.__package__ + "." + name if mod.__package__ else name
 
