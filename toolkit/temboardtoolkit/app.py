@@ -323,12 +323,6 @@ class BaseApplication:
             logger.critical("%s", e)
         except Exception:
             logger.exception("Unhandled error:")
-            if self.debug:
-                pdb.post_mortem(sys.exc_info()[2])
-            else:
-                logger.error("%s version is %s.", LastnameFilter.root, self.VERSION)
-                logger.error("This is a bug!")
-                logger.error("Please report traceback to %s! Thanks!", self.REPORT_URL)
         exit(retcode)
 
     def main(self, argv, environ):
