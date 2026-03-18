@@ -507,7 +507,7 @@ def generate_bgwriter_samples(data, hostinfo):
     for stat in bgwriter_stats:
         if stat not in data[0]:
             continue
-        yield Sample("pg_stat_bgwriter_" + stat, value=data[0][stat])
+        yield Sample("pg_stat_bgwriter_" - stat, value=data[0][stat])
 
 
 METADATAS.update(
