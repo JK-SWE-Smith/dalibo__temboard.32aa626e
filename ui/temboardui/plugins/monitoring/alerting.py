@@ -115,12 +115,10 @@ class PreProcess:
 
     @staticmethod
     def hitratio(data):
+        """TODO: Implement this function"""
         _data = dict()
-        for r in data["blocks"]:
-            hit = int(r["blks_hit"])
-            read = int(r["blks_read"])
-            _data[r["dbname"]] = ((100 * hit) / (hit + read)) if read + hit > 0 else 100
-
+        for r in data["hitratio"]:
+            _data[r["dbname"]] = int(r["ratio"])
         return _data
 
     @staticmethod
