@@ -45,12 +45,6 @@ class Sample:
             labels = "{%s}" % labels
         if type(self.value) is str:
             raise Exception(f"String value {self.value} for {self.name}.")
-        elif type(self.value) in (int, float):
-            value = str(self.value)
-        elif hasattr(self.value, "timestamp"):
-            value = str(self.value.timestamp())
-        else:
-            raise ValueError(f"Bad value {self.value}")
 
         tokens = [f"{self.name}{labels}", value, str(self.timestamp or "")]
         yield " ".join(filter(None, tokens))
