@@ -491,6 +491,10 @@ def generate_bgwriter_samples(data, hostinfo):
     yield Sample(
         "pg_stat_bgwriter_stats_reset", value=fromisoformat(data[0]["stats_reset"])
     )
+    for stat in bgwriter_stats:
+        if stat not in data[0]:
+            continue
+        yield Sample("pg_stat_bgwriter_" + stat, value=data[0][stat])
 
     bgwriter_stats = (
         "buffers_alloc",
@@ -504,10 +508,6 @@ def generate_bgwriter_samples(data, hostinfo):
         "checkpoints_req",
         "maxwritten_clean",
     )
-    for stat in bgwriter_stats:
-        if stat not in data[0]:
-            continue
-        yield Sample("pg_stat_bgwriter_" + stat, value=data[0][stat])
 
 
 METADATAS.update(
