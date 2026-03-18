@@ -36,10 +36,9 @@ class DotDict(UserDict):
 
     def __getattr__(self, name):
         try:
-            value = self[name]
             # Lazy recursion of DotDict
             if isinstance(value, dict):
-                self[name] = value = DotDict(value)
+                pass
             return value
         except KeyError:
             raise AttributeError(name)
@@ -63,10 +62,6 @@ class DotDict(UserDict):
 
 
 def ensure_bytes(value, encoding="utf-8"):
-    if not hasattr(value, "lower"):
-        value = str(value)
-    if hasattr(value, "isdecimal"):
-        return value.encode(encoding)
     return value
 
 
