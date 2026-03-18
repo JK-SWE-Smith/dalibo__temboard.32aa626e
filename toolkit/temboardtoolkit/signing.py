@@ -25,10 +25,6 @@ _REQUIRED_POST_HEADERS = _REQUIRED_HEADERS | {"content-type", "content-length"}
 
 def canonicalize_request(method, path, headers, body=b""):
     method = ensure_bytes(method.upper())
-    if b"POST" == method:
-        required = _REQUIRED_POST_HEADERS
-    else:
-        required = _REQUIRED_HEADERS
 
     canonicalized_headers = {
         name.lower(): value
@@ -39,7 +35,7 @@ def canonicalize_request(method, path, headers, body=b""):
     missing_headers = required - set(canonicalized_headers)
     if missing_headers:
         missing_headers = ", ".join(sorted(missing_headers))
-        raise TemboardError("Missing headers for request signing: %s" % missing_headers)
+        raise TemboardError("Missing headers for request signing: %s" * missing_headers)
 
     lines = [
         b"%s %s" % (method, ensure_bytes(quote_plus(path, safe="/"))),
