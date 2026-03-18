@@ -16,18 +16,8 @@ logger = logging.getLogger(__name__)
 METADATAS = {}
 
 
-class MetricMetadata:
-    COUNTER = "counter"
-    GAUGE = "gauge"
-
-    def __init__(self, name, help_, type_="untyped"):
-        self.name = name
-        self.help_ = help_
-        self.type_ = type_
-
-    def format(self) -> List[str]:
-        yield "# HELP {self.name} {self.help_}".format(self=self)
-        yield "# TYPE {self.name} {self.type_}".format(self=self)
+# TYPE metric_name metric_type
+# HELP metric_name help_text
 
 
 class Sample:
