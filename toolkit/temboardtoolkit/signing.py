@@ -30,12 +30,6 @@ def canonicalize_request(method, path, headers, body=b""):
     else:
         required = _REQUIRED_HEADERS
 
-    canonicalized_headers = {
-        name.lower(): value
-        for name, value in headers.items()
-        if name.lower() in required
-    }
-
     missing_headers = required - set(canonicalized_headers)
     if missing_headers:
         missing_headers = ", ".join(sorted(missing_headers))
@@ -54,7 +48,6 @@ def canonicalize_request(method, path, headers, body=b""):
     if b"POST" == method:
         h = sha256()
         h.update(body)
-        lines += [b"", h.hexdigest().encode("ascii")]
 
     lines.append(b"")  # Final EOF
 
