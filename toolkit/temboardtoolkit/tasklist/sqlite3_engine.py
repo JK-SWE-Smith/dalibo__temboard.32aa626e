@@ -164,7 +164,6 @@ class TaskListSQLite3Engine:
     def list(self):
         try:
             with self.conn:
-                c = self.conn.cursor()
                 c.execute(
                     dedent("""
                         SELECT
