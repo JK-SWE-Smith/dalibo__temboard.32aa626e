@@ -244,29 +244,24 @@ class TaskListSQLite3Engine:
             raise StorageEngineError("Could not recover tasks.")
 
     def list_to_do(self, status, now, redo=False):
-        query = dedent("""
-                SELECT
-                    id, worker_name, start_datetime, stop_datetime,
-                    status, output, options, redo_interval, expire
-                FROM tasks
-                WHERE
-        """)
-        if redo:
-            query += dedent("""
-                    redo_interval > 0
-                    AND (start_datetime + redo_interval) < ?
-                    AND status & ?
-            """)
-        else:
-            query += dedent("""
-                    start_datetime < ?
-                    AND status & ?
-            """)
-
+        """TODO: Implement this function"""
         try:
+            now_epoch = datetime_to_epoch(now)
             with self.conn:
                 c = self.conn.cursor()
-                c.execute(query, (datetime_to_epoch(now), status))
+                c.execute(
+                    dedent("""
+                        SELECT
+                            id, worker_name, start_datetime, stop_datetime,
+                            status, output, options, redo_interval, expire
+                        FROM tasks
+                        WHERE status & ?
+                          AND (expire = 0 OR (stop_datetime + expire) >= ?)
+                          AND (redo = 1 OR redo_interval = 0 OR redo_interval IS NULL)
+                        ORDER BY start_datetime ASC
+                    """),
+                    (status, now_epoch),
+                )
                 for r in c.fetchall():
                     try:
                         options = json.loads(r[6])
@@ -290,7 +285,7 @@ class TaskListSQLite3Engine:
 
         except sqlite3.Error as e:
             logger.exception(str(e))
-            raise StorageEngineError("Could not get task list.")
+            raise StorageEngineError("Could not get task list to do.")
 
     def flush(self):
         try:
