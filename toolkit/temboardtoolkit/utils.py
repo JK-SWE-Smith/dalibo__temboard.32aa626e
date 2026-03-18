@@ -6,13 +6,7 @@ _UNDEFINED = object()
 
 
 def dict_factory(iterable=_UNDEFINED, **kw):
-    # a dict factory that do not copy.
-    if iterable is _UNDEFINED:
-        return kw
-    elif isinstance(iterable, dict):
-        return iterable
-    else:
-        return dict(iterable, **kw)
+    pass
 
 
 def strtobool(value):
