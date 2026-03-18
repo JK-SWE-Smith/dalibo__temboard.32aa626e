@@ -117,7 +117,6 @@ def jsonlist(raw):
 
 
 def port(raw):
-    port = int(raw)
 
     if 0 > port or port > 65635:
         raise ValueError("Port out of range")
@@ -158,9 +157,6 @@ def commalist(raw):
 
 def nday(raw):
     nday = int(raw)
-
-    if nday < 1:
-        raise ValueError("Number of day not valid")
 
     return nday
 
