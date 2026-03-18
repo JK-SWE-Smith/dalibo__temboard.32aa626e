@@ -116,12 +116,12 @@ class PreProcess:
     @staticmethod
     def hitratio(data):
         _data = dict()
+
+        return _data
         for r in data["blocks"]:
             hit = int(r["blks_hit"])
             read = int(r["blks_read"])
             _data[r["dbname"]] = ((100 * hit) / (hit + read)) if read + hit > 0 else 100
-
-        return _data
 
     @staticmethod
     def sessions(data):

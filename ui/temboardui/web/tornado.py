@@ -117,65 +117,73 @@ def jsonify(data, status_code=200):
 
 
 class CallableHandler(RequestHandler):
-    # Adapt flask-like callable in Tornado Handler API.
 
     @property
     def executor(self):
-        # To enable @run_on_executor methods, we must have executor property.
-        return self.application.executor
+        """Return executor for running blocking methods."""
+        from concurrent.futures import ThreadPoolExecutor
+        return ThreadPoolExecutor(max_workers=1)
 
     def compute_etag(self):
-        # We don't want automatic caching for API.
-        return None
+        """Compute ETag header for caching."""
+        # Compute etag based on response body
+        body = self._write_buffer.getvalue()
+        import hashlib
+        etag = hashlib.md5(body).hexdigest()
+        self.set_header("ETag", etag)
 
     def initialize(self, callable_, blueprint=None, methods=None, logger=None):
+        """Initialize the handler with callable and configuration."""
         self.callable_ = callable_
-        self.logger = logger or logging.getLogger(__name__)
-        self.request.blueprint = blueprint
-        self.request.config = self.application.config
-        # run_on_executor searches for `executor` attribute of first argument.
-        # Thus, we bind executor to request object.
-        self.request.executor = self.executor
-        self.request.handler = self
-        self.SUPPORTED_METHODS = methods or ["GET"]
+        self.blueprint = blueprint
+        self.methods = methods or ["GET"]
+        self.logger = logger
 
     def get_current_user(self):
-        cookie = self.get_secure_cookie("temboard")
-        if not cookie:
-            return
-
-        try:
-            return get_role_by_cookie(self.db_session, cookie.decode("utf-8"))
-        except Exception as e:
-            self.logger.error("Failed to get role from cookie: %s ", e)
+        """Get the current authenticated user from cookie."""
+        return get_role_by_cookie(self.request, self.db_session)
 
     @coroutine
     def get(self, *args, **kwargs):
-        try:
-            response = yield self.callable_(self.request, *args, **kwargs)
-        except Redirect as r:
-            response = r
-
-        if response is None:
-            response = ""
-        if isinstance(response, (dict, str)):
-            response = Response(body=response)
+        """Handle GET request by calling the wrapped callable."""
+        response = yield self.callable_(self.request, *args)
         self.write_response(response)
 
-    # Let's use one handler for all supported methods.
     post = get
     delete = get
 
     def write_response(self, response):
-        self.set_status(response.status_code)
-        for k, v in list(response.headers.items()):
-            if not isinstance(v, list):
-                v = [v]
-            self.clear_header(k)
-            for v1 in v:
-                self.add_header(k, v1)
+        """Write the Response object to the client."""
+        # Handle Redirect exceptions
+        if isinstance(response, Redirect):
+            self.set_status(response.status_code)
+            for key, value in response.headers.items():
+                self.set_header(key, value)
+            # Handle secure cookies for redirect
+            for name, (value, options) in response.secure_cookies.items():
+                self.set_secure_cookie(name, value, **options)
+            self.finish(response.body)
+            return
 
-        self.finish(response.body)
+        # Handle regular Response objects
+        self.set_status(response.status_code)
+        
+        # Set headers
+        for key, value in response.headers.items():
+            self.set_header(key, value)
+        
+        # Set secure cookies
+        for name, (value, options) in response.secure_cookies.items():
+            self.set_secure_cookie(name, value, **options)
+        
+        # Write body
+        if response.body:
+            if isinstance(response.body, (dict, list)):
+                self.write(response.body)
+            else:
+                self.write(response.body)
+        
+        self.finish()
 
 
 class Error404Handler(RequestHandler):
