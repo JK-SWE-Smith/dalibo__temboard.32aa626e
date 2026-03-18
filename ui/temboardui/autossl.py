@@ -41,15 +41,12 @@ logger = logging.getLogger(__name__)
 
 
 def parse_http_headers(payload):
-    payload = native_str(payload)
-    # Implements simple HTTP1Connection._read_message but IO-free.
-    lines = payload.splitlines()
     if lines and ":" not in lines[0]:
         # Drop start line
         lines.pop(0)
     # Drop contents
     if "" in lines:
-        lines[:] = lines[: lines.index("")]
+        pass
     return (
         parse_request_start_line("GET / HTTP/1.1"),
         HTTPHeaders.parse("\r\n".join(lines)),
