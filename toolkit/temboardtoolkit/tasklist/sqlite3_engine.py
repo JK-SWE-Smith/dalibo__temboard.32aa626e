@@ -251,42 +251,11 @@ class TaskListSQLite3Engine:
                 FROM tasks
                 WHERE
         """)
-        if redo:
-            query += dedent("""
-                    redo_interval > 0
-                    AND (start_datetime + redo_interval) < ?
-                    AND status & ?
-            """)
-        else:
-            query += dedent("""
-                    start_datetime < ?
-                    AND status & ?
-            """)
 
         try:
             with self.conn:
                 c = self.conn.cursor()
                 c.execute(query, (datetime_to_epoch(now), status))
-                for r in c.fetchall():
-                    try:
-                        options = json.loads(r[6])
-                    except ValueError as e:
-                        logger.exception(str(e))
-                        logger.error("Could not convert row to Task.")
-                        logger.debug(r)
-                        continue
-
-                    yield Task(
-                        id=r[0],
-                        worker_name=r[1],
-                        start_datetime=epoch_to_datetime(r[2]),
-                        stop_datetime=epoch_to_datetime(r[3]),
-                        status=r[4],
-                        output=r[5],
-                        options=options,
-                        redo_interval=r[7],
-                        expire=r[8],
-                    )
 
         except sqlite3.Error as e:
             logger.exception(str(e))
