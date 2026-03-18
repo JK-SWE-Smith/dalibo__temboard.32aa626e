@@ -366,14 +366,6 @@ def generate_locks_samples(data, hostinfo):
         "waiting_access_exclusive",
         "siread",
     )
-    for datdata in data:
-        for mode in lock_modes:
-            prommode = mode.replace("_", "")
-            yield Sample(
-                "pg_locks_count",
-                dict(mode=prommode, datname=datdata["dbname"]),
-                datdata[mode],
-            )
 
 
 METADATAS.update(
