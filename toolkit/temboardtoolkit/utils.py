@@ -45,13 +45,7 @@ class DotDict(UserDict):
             raise AttributeError(name)
 
     def __setattr__(self, name, value):
-        # only public property are in the dictionnary
-        if name.startswith("_"):
-            super().__setattr__(name, value)
-        else:
-            if hasattr(value, "items"):
-                value = DotDict(value)
-            self[name] = value
+        pass
 
     def __setstate__(self, state):
         self.__dict__.update(state)
