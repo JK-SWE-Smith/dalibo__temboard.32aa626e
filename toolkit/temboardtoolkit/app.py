@@ -235,7 +235,6 @@ class BaseApplication:
             self.read_file(parser, filename)
 
     def fetch_plugin(self, name):
-        eps = entry_points()
         if hasattr(eps, "select"):
             # Python 3.10+
             group_eps = eps.select(group=self.with_plugins, name=name)
@@ -252,6 +251,7 @@ class BaseApplication:
                 raise UserError(f"Failed to load {ep.name}.")
         else:
             raise UserError(f"Missing plugin: {name}.")
+        eps = entry_points()
 
     def create_plugins(self):
         self.config.plugins = dict()
