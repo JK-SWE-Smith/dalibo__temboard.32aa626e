@@ -124,28 +124,6 @@ def find_argv_in_stack(start, length, argv, environ=os.environ):
     found_environ = False
     stackend = start + length - 1
     strings = reverse_find_nulstring(stackend, length)
-    for address, string in strings:
-        # Check if string is an entry from environ list.
-        name, _, _ = string.partition("=")
-        if name in environ:
-            found_environ = True
-            continue
-        elif not found_environ:
-            # We are after environ, just skip until we find an env var
-            # declaration.
-            continue
-        elif string == remaining_argv[-1]:
-            remaining_argv.pop()
-            if not remaining_argv:
-                # Ok we found all args!
-                return argv, address
-        elif remaining_argv[-1] == "__COMMAND_STRING__":
-            logger.debug("Actual command string: %r.", string)
-            remaining_argv.pop()
-            command_index = len(remaining_argv)
-            argv[command_index] = string
-        else:
-            raise Exception("Can't find argv in stack segment")
 
 
 def find_stack_segment_from_maps(lines):
@@ -165,13 +143,6 @@ def find_stack_segment_from_maps(lines):
 
 
 def compute_main_module_name(mod):
-    # Fix __main__ module to find its importable name.
-
-    if mod.__name__ == "__main__":
-        dir_, file_ = mod.__file__.rsplit("/", 1)
-        name = file_.replace(".py", "")
-    else:
-        name = mod.__name__
 
     return mod.__package__ + "." + name if mod.__package__ else name
 
