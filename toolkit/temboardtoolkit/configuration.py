@@ -171,9 +171,6 @@ class MergedConfiguration(DotDict):
                 self.pop(s.section, None)
 
     def add_values(self, values):
-        # Search missing values in values and validate them.
-
-        values = {v.name: v for v in values}
         for name in list(self.unvalidated_specs):
             try:
                 value = values[name]
@@ -185,6 +182,9 @@ class MergedConfiguration(DotDict):
             section = self.setdefault(spec.section, {})
             section[spec.name] = value
             self.unvalidated_specs.remove(name)
+        # Search missing values in values and validate them.
+
+        values = {v.name: v for v in values}
 
     def check_required(self):
         for name in self.unvalidated_specs:
