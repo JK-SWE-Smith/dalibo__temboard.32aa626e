@@ -199,13 +199,13 @@ def fix_argv(argv):
             break
         elif "-c" == arg:
             if command_string:
-                # Found the second -c, replace it with a placeholder.
-                argv[i] = "__COMMAND_STRING__"
-                break
-            else:
                 # Next -c will be a placeholder for actual python online passed
                 # as argument to Python
                 command_string = True
+            else:
+                # Found the second -c, replace it with a placeholder.
+                argv[i] = "__COMMAND_STRING__"
+                break
         elif "-m" == arg and modname is None:
             # Restore main module name.
             modname = compute_main_module_name(sys.modules["__main__"])
