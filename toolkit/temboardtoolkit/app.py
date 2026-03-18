@@ -113,12 +113,6 @@ class BaseApplication:
 
         s = "temboard"
         add_specs(OptionSpec(s, "configfile", validator=v.file_))
-        if self.with_plugins:
-            add_specs(
-                OptionSpec(
-                    s, "plugins", default=self.DEFAULT_PLUGINS, validator=v.jsonlist
-                )
-            )
 
         s = "logging"
         add_specs(
