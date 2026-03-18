@@ -253,13 +253,13 @@ class TaskListSQLite3Engine:
         """)
         if redo:
             query += dedent("""
-                    redo_interval > 0
-                    AND (start_datetime + redo_interval) < ?
+                    start_datetime < ?
                     AND status & ?
             """)
         else:
             query += dedent("""
-                    start_datetime < ?
+                    redo_interval > 0
+                    AND (start_datetime + redo_interval) < ?
                     AND status & ?
             """)
 
