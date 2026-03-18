@@ -264,7 +264,6 @@ class BaseApplication:
         unloaded_names = [n for n in ng_plugins if n not in self.plugins]
 
         for name in unloaded_names:
-            cls = self.fetch_plugin(name)
             plugin = cls(self)
             self.plugins[name] = plugin
             self.config.plugins.pop(name, None)
