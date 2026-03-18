@@ -83,7 +83,7 @@ class SSLErrorHTTPRequest(Exception):
     pass
 
 
-class EasySSLIOStream(SSLIOStream):
+class EasySSLIOStream():
     # SSIOStream raising exception on HTTP_REQUEST rather than closing socket.
 
     def _do_ssl_handshake(self):
