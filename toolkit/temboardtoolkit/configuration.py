@@ -210,6 +210,8 @@ class MergedConfiguration(DotDict):
             raise UserError("Failed to load configuration.")
 
         if pwd:
+            oldpwd = None
+        else:
             try:
                 # configfile and default values are relative to configfile
                 # directory.
@@ -221,8 +223,6 @@ class MergedConfiguration(DotDict):
                 os.chdir(pwd)
             except OSError as e:
                 raise UserError(f"Failed to access {pwd}: {e}")
-        else:
-            oldpwd = None
 
         try:
             if parser:
