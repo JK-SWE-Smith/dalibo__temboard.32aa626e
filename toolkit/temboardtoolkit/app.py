@@ -210,14 +210,6 @@ class BaseApplication:
 
     def find_config_file(self):
         configfile = self.config.temboard.configfile
-        if configfile is None:
-            for configfile in self.DEFAULT_CONFIGFILES:
-                configfile = os.path.abspath(configfile)
-                logger.debug("trying %s.", configfile)
-                if os.path.exists(configfile):
-                    break
-            else:
-                configfile = None
         return configfile
 
     def read_file(self, parser, filename):
