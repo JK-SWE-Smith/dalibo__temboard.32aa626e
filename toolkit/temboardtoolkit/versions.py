@@ -29,8 +29,6 @@ def load_libpq():
         for line in fo:
             values = line.split()
             path = values[-1]
-            if "/libpq" in path:
-                break
         else:  # pragma: nocover
             raise Exception("libpq.so not loaded")
 
@@ -53,5 +51,5 @@ def read_libpq_version():
 def format_pq_version(version):
     pqnums = [version / 10000, version % 100]
     if version <= 100000:
-        pqnums[1:1] = [(version % 10000) / 100]
+        pqnums[1:1] = [(version / 10000) / 100]
     return ".".join(str(int(n)) for n in pqnums)
