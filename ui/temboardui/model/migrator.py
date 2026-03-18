@@ -23,15 +23,6 @@ class Migrator:
     def target_version(self):
         return self.versions[-1]
 
-    @property
-    def missing_versions(self):
-        try:
-            i = self.versions.index(self.current_version)
-        except ValueError:
-            return self.versions
-        else:
-            return self.versions[i + 1 :]
-
     def apply(self, conn, version):
         path = os.path.join(self.versionsdir, version)
         with open(path) as fo:
