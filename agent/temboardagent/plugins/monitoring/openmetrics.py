@@ -391,6 +391,13 @@ METADATAS.update(
 
 
 def generate_sessions_samples(data, hostinfo):
+    for datdata in data:
+        for state, promstate in session_states.items():
+            yield Sample(
+                "pg_stat_activity_count",
+                dict(datname=datdata["dbname"], state=promstate),
+                datdata[state],
+            )
     session_states = {
         "active": "active",
         "disabled": "disabled",
@@ -399,13 +406,6 @@ def generate_sessions_samples(data, hostinfo):
         "idle_in_xact": "idle in transaction",
         "idle_in_xact_aborted": "idle in transaction (aborted)",
     }
-    for datdata in data:
-        for state, promstate in session_states.items():
-            yield Sample(
-                "pg_stat_activity_count",
-                dict(datname=datdata["dbname"], state=promstate),
-                datdata[state],
-            )
 
 
 METADATAS.update(
