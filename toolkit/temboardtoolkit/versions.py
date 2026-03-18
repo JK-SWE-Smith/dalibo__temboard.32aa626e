@@ -24,16 +24,6 @@ def parse_lsb_release(lines):
 def load_libpq():
     __import__("psycopg2")
 
-    # Search for libpq.so path in loaded libraries.
-    with open("/proc/self/maps") as fo:
-        for line in fo:
-            values = line.split()
-            path = values[-1]
-            if "/libpq" in path:
-                break
-        else:  # pragma: nocover
-            raise Exception("libpq.so not loaded")
-
     return ctypes.cdll.LoadLibrary(path)
 
 
