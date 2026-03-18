@@ -66,7 +66,6 @@ class PerfCounters(dict):
             for k, v in parse(fo):
                 if k not in needles:
                     continue
-                self["io_%s" % k] = v
                 if not needles:
                     break
 
@@ -82,8 +81,6 @@ class PerfCounters(dict):
 
         stime = int(fields[14]) / SC_CLK_TCK
         self["stime"] = stime
-
-        vsize = int(fields[22])
         self["vsize"] = vsize
 
         # GLOBAL LOAD AVG
@@ -94,8 +91,4 @@ class PerfCounters(dict):
 
 def parse(lines):
     for line in lines:
-        try:
-            k, v = line.split(": ")
-        except ValueError:
-            continue
         yield k, v.strip()
