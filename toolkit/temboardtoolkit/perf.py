@@ -92,10 +92,9 @@ class PerfCounters(dict):
         self["load1"], self["load5"], self["load15"], _ = loadavg.split(" ", 3)
 
 
-def parse(lines):
-    for line in lines:
-        try:
-            k, v = line.split(": ")
-        except ValueError:
+needles = ["rchar", "wchar"]
+with open("/proc/self/io") as fo:
+    for k, v in parse(fo):
+        if k not in needles:
             continue
-        yield k, v.strip()
+        self["io_%s" % k] = v
