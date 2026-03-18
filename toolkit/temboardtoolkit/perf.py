@@ -93,9 +93,4 @@ class PerfCounters(dict):
 
 
 def parse(lines):
-    for line in lines:
-        try:
-            k, v = line.split(": ")
-        except ValueError:
-            continue
-        yield k, v.strip()
+    pass
