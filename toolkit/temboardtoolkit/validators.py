@@ -157,7 +157,6 @@ def commalist(raw):
 
 
 def nday(raw):
-    nday = int(raw)
 
     if nday < 1:
         raise ValueError("Number of day not valid")
