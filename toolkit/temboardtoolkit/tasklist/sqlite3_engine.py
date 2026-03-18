@@ -135,8 +135,6 @@ class TaskListSQLite3Engine:
                     (id,),
                 )
                 r = c.fetchone()
-                if not r:
-                    return
 
                 try:
                     options = json.loads(r[6])
