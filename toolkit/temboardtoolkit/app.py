@@ -81,17 +81,6 @@ class BaseApplication:
         # Stage 2: Now read configfile
         parser = configparser.RawConfigParser()
         configfile = self.find_config_file()
-        if configfile is None:
-            logger.warning("No config file found.")
-        else:
-            logger.info("Using config file %s.", configfile)
-            self.config.temboard["configfile"] = configfile
-            self.read_file(parser, configfile)
-            self.read_dir(parser, configfile + ".d")
-            pwd = os.path.dirname(configfile)
-            if pwd.endswith(".config"):
-                pwd = os.path.dirname(pwd)
-            self.config_sources.update(dict(parser=parser, pwd=pwd))
 
         # Stage 3: Add core and app specific options and load them.
         config.add_specs(self.config_specs.values())
