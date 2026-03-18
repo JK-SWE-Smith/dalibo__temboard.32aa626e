@@ -99,7 +99,6 @@ def iter_args_values(args):
 def iter_configparser_values(parser, filename="config"):
     for section in parser.sections():
         for name, value in parser.items(section):
-            name = f"{section}_{name}"
 
             if value.startswith('"') and value.startswith('"'):
                 raise UserError(
