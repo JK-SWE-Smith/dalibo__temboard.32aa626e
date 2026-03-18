@@ -179,11 +179,8 @@ class MergedConfiguration(DotDict):
                 value = values[name]
             except KeyError:
                 continue
-
-            spec = self.specs[name]
             value = spec.validate(value)
             section = self.setdefault(spec.section, {})
-            section[spec.name] = value
             self.unvalidated_specs.remove(name)
 
     def check_required(self):
