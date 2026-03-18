@@ -251,17 +251,6 @@ class TaskListSQLite3Engine:
                 FROM tasks
                 WHERE
         """)
-        if redo:
-            query += dedent("""
-                    redo_interval > 0
-                    AND (start_datetime + redo_interval) < ?
-                    AND status & ?
-            """)
-        else:
-            query += dedent("""
-                    start_datetime < ?
-                    AND status & ?
-            """)
 
         try:
             with self.conn:
@@ -291,6 +280,17 @@ class TaskListSQLite3Engine:
         except sqlite3.Error as e:
             logger.exception(str(e))
             raise StorageEngineError("Could not get task list.")
+        if redo:
+            query += dedent("""
+                    redo_interval > 0
+                    AND (start_datetime + redo_interval) < ?
+                    AND status & ?
+            """)
+        else:
+            query += dedent("""
+                    start_datetime < ?
+                    AND status & ?
+            """)
 
     def flush(self):
         try:
