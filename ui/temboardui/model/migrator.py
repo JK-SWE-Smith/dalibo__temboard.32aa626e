@@ -83,15 +83,9 @@ class Migrator:
             if len(rows) > 1:
                 raise Exception("Inconsistent database versionning.")
             elif not len(rows):
-                logger.debug("temBoard database is uninitialized.")
-                self.current_version = None
-            else:
                 (table_name,) = rows[0]
 
                 if "alembic_version" == table_name:
-                    logger.debug("temBoard database is managed by Alembic.")
-                    self.current_version = self.LAST_ALEMBIC_VERSION
-                else:
                     cur.execute(
                         dedent("""\
                     SELECT version
@@ -101,6 +95,12 @@ class Migrator:
                     """)
                     )
                     (self.current_version,) = cur.fetchone()
+                else:
+                    logger.debug("temBoard database is managed by Alembic.")
+                    self.current_version = self.LAST_ALEMBIC_VERSION
+            else:
+                logger.debug("temBoard database is uninitialized.")
+                self.current_version = None
         conn.commit()
         return self.current_version
 
