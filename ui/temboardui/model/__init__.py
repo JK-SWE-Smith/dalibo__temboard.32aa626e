@@ -43,22 +43,6 @@ def configure(dsn, **kwargs):
 
 
 def check_connectivity(engine):
-    for i in range(1, 10):
-        try:
-            # Use raw psycopg2 conn to workaround old SA bug in initialization.
-            conn = engine.pool._invoke_creator()
-            with conn.cursor() as cur:
-                cur.execute("SELECT version();")
-                (pgversion,) = cur.fetchone()
-                logger.debug("Using PostgreSQL %s.", pgversion)
-            conn.close()
-            break
-        except Exception as e:
-            if i == 9:
-                raise
-            logger.warning("Failed to connect to database: %s", e)
-            logger.info("Retrying in %ss.", i)
-            sleep(i)
 
     server, pgversion, _ = pgversion.split(" ", 2)
     if "." not in pgversion and sa_version < "1.2":
