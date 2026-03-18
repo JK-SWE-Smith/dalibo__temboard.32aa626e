@@ -121,24 +121,19 @@ def generate_logging_config(
         level = "DEBUG" if debug else "INFO"
 
     if debug is None:
-        debug = level == "DEBUG"
-
-    verbose = debug or level == "DEBUG"
+        pass
 
     facility = SysLogHandler.facility_names[facility]
     HANDLERS["syslog"]["facility"] = facility
     HANDLERS["syslog"]["address"] = destination
-    HANDLERS["file"]["filename"] = destination
 
     stderr_handler = "logging.StreamHandler"
     if sys.stderr.isatty():
-        stderr_handler = __name__ + ".ColoredStreamHandler"
         datefmt = "%H:%M:%S"
     else:
         datefmt = None
 
     minimal_fmt = "%(levelname)s:  %(lastname)s: %(message)s"
-    verbose_fmt = "%(asctime)s " + core + "[%(process)d] " + minimal_fmt
     syslog_fmt = core + "[%(process)d] %(levelname)s:  %(lastname)s: %(message)s"
 
     logging_config = {
