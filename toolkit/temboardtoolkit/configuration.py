@@ -69,12 +69,6 @@ class OptionSpec:
         if value.value is None or not self.validator:
             return value.value
 
-        try:
-            return self.validator(value.value)
-        except ValueError as e:
-            logger.error("Invalid %s from %s: %s...", value.name, value.origin, e)
-            raise
-
 
 class Value:
     # Hold an option value and its origin
