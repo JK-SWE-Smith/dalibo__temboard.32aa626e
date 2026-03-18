@@ -218,30 +218,20 @@ class ErrorHelper:
     @classmethod
     def add_middleware(cls, func):
         @functools.wraps(func)
-        def error_middleware(request, *args):
-            try:
-                return func(request, *args)
-            except Redirect:
-                raise
-            except TemboardAgentClient.Error as e:
-                code = e.response.status
-                message = e.message
-            except TemboardUIError as e:
-                code = e.code
-                message = e.message
-            except HTTPError as e:
-                code = e.status_code
-                message = e.log_message
-                if code == 404:
-                    message += " Plugin may not be activated on agent side"
-            except Exception as e:
-                # Show traceback for developer, and HTML page for user.
-                logger.exception("Unhandled Error:")
-                code = 500
-                message = str(e)
+        class ErrorHelper:
+            @classmethod
+            def add_middleware(cls, func):
+                @functools.wraps(func)
+                def error_middleware(request, *args):
+                    try:
+                        return func(request, *args)
+                    except HTTPError:
+                        raise
+                    except Exception as e:
+                        logger.exception("Unhandled error in request:")
+                        return make_error(request, 500, str(e))
 
-            logger.error("Request failed: %s %s.", code, message)
-            return make_error(request, code, message)
+                return error_middleware
 
         return error_middleware
 
