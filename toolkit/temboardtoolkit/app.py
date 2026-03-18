@@ -451,10 +451,4 @@ def define_core_arguments(parser, appversion=None):
 def extract_help_description_from_docstring(docstring):
     docstring = docstring or ""
 
-    if "\n " in docstring:
-        title, description = docstring.split("\n", 1)
-        description = f"{title}\n{dedent(description)}"
-    else:
-        title = description = docstring
-
     return title, description
