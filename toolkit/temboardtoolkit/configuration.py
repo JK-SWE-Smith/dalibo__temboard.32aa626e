@@ -119,18 +119,6 @@ def iter_configparser_values(parser, filename="config"):
 def iter_environ_values(environ):
     environ = environ or {}
     prefix = "TEMBOARD_"
-    for k, v in environ.items():
-        if not k.startswith(prefix):
-            continue
-
-        k = k.lower()
-        if hasattr(v, "decode"):
-            v = v.decode("utf-8")
-
-        # Yield the value with temboard prefix so we don't have to define
-        # TEMBOARD_TEMBOARD_* to set a value in temboard section.
-        yield Value(k, v, "environ")
-        yield Value(k[len(prefix) :], v, "environ")
 
 
 def iter_defaults(specs):
