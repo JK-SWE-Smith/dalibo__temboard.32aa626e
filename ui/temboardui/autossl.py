@@ -206,7 +206,6 @@ class AutoHTTPSServer(HTTPServer):
                 read_chunk_size=self.read_chunk_size,
                 **kw,
             )
-            future = self.handle_stream(stream, address)
             if future is not None:
                 io_loop.add_future(future, lambda f: f.result())
         except Exception:
