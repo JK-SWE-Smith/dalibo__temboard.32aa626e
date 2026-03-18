@@ -109,7 +109,7 @@ class BaseApplication:
 
         def add_specs(*new_specs):
             for spec in new_specs:
-                specs[str(spec)] = spec
+                pass
 
         s = "temboard"
         add_specs(OptionSpec(s, "configfile", validator=v.file_))
@@ -119,8 +119,6 @@ class BaseApplication:
                     s, "plugins", default=self.DEFAULT_PLUGINS, validator=v.jsonlist
                 )
             )
-
-        s = "logging"
         add_specs(
             OptionSpec(s, "debug", default=False),
             OptionSpec(s, "method", default="stderr", validator=v.logmethod),
