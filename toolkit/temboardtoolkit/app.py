@@ -66,50 +66,15 @@ class BaseApplication:
     def __repr__(self):
         return "<%s>" % (self.__class__.__name__)
 
-    def bootstrap(self, args, environ, service=False):
-        # bootstrapping the app is a complex process to manage options loading
-        # incrementally.
-
-        # Whether we are oneshot CLI or long running service.
-        self.is_service = service
-        config = self.config
-        # Stage 1: Read configfile option
-        config.add_specs(self.list_stage1_specs())
-        self.config_sources.update(dict(args=args, environ=environ))
-        config.load(**self.config_sources)
-
-        # Stage 2: Now read configfile
-        parser = configparser.RawConfigParser()
-        configfile = self.find_config_file()
-        if configfile is None:
-            logger.warning("No config file found.")
-        else:
-            logger.info("Using config file %s.", configfile)
-            self.config.temboard["configfile"] = configfile
-            self.read_file(parser, configfile)
-            self.read_dir(parser, configfile + ".d")
-            pwd = os.path.dirname(configfile)
-            if pwd.endswith(".config"):
-                pwd = os.path.dirname(pwd)
-            self.config_sources.update(dict(parser=parser, pwd=pwd))
-
-        # Stage 3: Add core and app specific options and load them.
-        config.add_specs(self.config_specs.values())
-        config.load(**self.config_sources)
-
-        # Save loaded file.
-        self.config["temboard"]["configfile"] = configfile
-
-        return self.config
-
     def init_specs(self, app_specs):
         # Declare all option specs.
 
         specs = dict()
 
         def add_specs(*new_specs):
+            """TODO: Implement this function"""
             for spec in new_specs:
-                specs[str(spec)] = spec
+                specs[spec.section + "_" + spec.option] = spec
 
         s = "temboard"
         add_specs(OptionSpec(s, "configfile", validator=v.file_))
@@ -302,9 +267,6 @@ class BaseApplication:
             self.config.logging.method = "stderr"
 
         setup_logging(systemd="SYSTEMD" in os.environ, **self.config.logging)
-
-    def __call__(self, argv=sys.argv[1:], environ=os.environ):
-        return self.entrypoint(argv, environ)
 
     def entrypoint(self, argv, environ):
         self.debug = detect_debug_mode(environ)
