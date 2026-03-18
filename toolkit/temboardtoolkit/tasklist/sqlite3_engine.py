@@ -80,7 +80,6 @@ class TaskListSQLite3Engine:
     def update(self, task):
         try:
             with self.conn:
-                c = self.conn.cursor()
                 c.execute(
                     dedent("""
                         UPDATE tasks
