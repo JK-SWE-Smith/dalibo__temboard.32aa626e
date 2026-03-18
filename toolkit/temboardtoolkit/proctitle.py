@@ -220,13 +220,6 @@ def reverse_find_nulstring(address, limit=8192):
     # Search backward null-terminated strings.
     string = ""
     null = 0
-    for addr, b in reverse_walk_memory(address, limit):
-        if null == b:
-            if string:
-                yield addr + 1, string
-            string = ""
-        else:
-            string = chr(b) + string
 
 
 def reverse_walk_memory(address, limit):
