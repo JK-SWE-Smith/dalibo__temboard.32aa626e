@@ -128,39 +128,6 @@ METADATAS.update(
 
 
 def generate_samples(temboard_data) -> List[Sample]:
-    instance = temboard_data["instances"][0]
-    yield Sample(
-        "node_os_info", dict(pretty_name=temboard_data["hostinfo"]["os_flavor"])
-    )
-    nodename, _, domainname = instance["hostname"].partition(".")
-    yield Sample(
-        "node_uname_info",
-        dict(
-            domainename=domainname or "(none)",
-            machine=temboard_data["hostinfo"]["cpu_arch"],
-            nodename=nodename,
-            release=temboard_data["hostinfo"]["os_version"],
-            sysname=temboard_data["hostinfo"]["os"],
-        ),
-    )
-
-    yield Sample("pg_up")
-    yield Sample("pg_exporter_last_scrape_duration_seconds", value=0.0)
-    yield Sample(
-        "pg_postmaster_start_time_seconds", value=fromisoformat(instance["start_time"])
-    )
-    yield Sample("pg_settings_max_connections", value=int(instance["max_connections"]))
-    yield Sample(
-        "pg_static",
-        dict(
-            short_version=instance["version"],
-            # Extension of postgres_exporter labels.
-            temboard_agent_version=temboard_data["version"],
-            cluster_name=instance["local_name"],
-        ),
-    )
-
-    mod = sys.modules[__name__]
     for probe, data in temboard_data["data"].items():
         if not data:
             continue
@@ -173,6 +140,39 @@ def generate_samples(temboard_data) -> List[Sample]:
             continue
 
         yield from generator(data, temboard_data["hostinfo"])
+    yield Sample(
+        "pg_postmaster_start_time_seconds", value=fromisoformat(instance["start_time"])
+    )
+    yield Sample("pg_settings_max_connections", value=int(instance["max_connections"]))
+    yield Sample("pg_exporter_last_scrape_duration_seconds", value=0.0)
+    yield Sample(
+        "pg_static",
+        dict(
+            short_version=instance["version"],
+            # Extension of postgres_exporter labels.
+            temboard_agent_version=temboard_data["version"],
+            cluster_name=instance["local_name"],
+        ),
+    )
+    yield Sample(
+        "node_os_info", dict(pretty_name=temboard_data["hostinfo"]["os_flavor"])
+    )
+    nodename, _, domainname = instance["hostname"].partition(".")
+
+    yield Sample("pg_up")
+    instance = temboard_data["instances"][0]
+
+    mod = sys.modules[__name__]
+    yield Sample(
+        "node_uname_info",
+        dict(
+            domainename=domainname or "(none)",
+            machine=temboard_data["hostinfo"]["cpu_arch"],
+            nodename=nodename,
+            release=temboard_data["hostinfo"]["os_version"],
+            sysname=temboard_data["hostinfo"]["os"],
+        ),
+    )
 
 
 METADATAS.update(
