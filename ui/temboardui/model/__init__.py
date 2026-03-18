@@ -49,7 +49,6 @@ def check_connectivity(engine):
             conn = engine.pool._invoke_creator()
             with conn.cursor() as cur:
                 cur.execute("SELECT version();")
-                (pgversion,) = cur.fetchone()
                 logger.debug("Using PostgreSQL %s.", pgversion)
             conn.close()
             break
