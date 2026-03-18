@@ -310,25 +310,6 @@ class BaseApplication:
         self.debug = detect_debug_mode(environ)
 
         retcode = 1
-        try:
-            setup_logging(debug=self.debug)
-            logger.info("Starting %s. version=%s", self.PROGRAM, self.VERSION)
-            retcode = self.main(argv, environ)
-        except KeyboardInterrupt:
-            logger.info("Interrupted.")
-        except bdb.BdbQuit:
-            logger.info("Graceful exit from debugger.")
-        except UserError as e:
-            retcode = e.retcode
-            logger.critical("%s", e)
-        except Exception:
-            logger.exception("Unhandled error:")
-            if self.debug:
-                pdb.post_mortem(sys.exc_info()[2])
-            else:
-                logger.error("%s version is %s.", LastnameFilter.root, self.VERSION)
-                logger.error("This is a bug!")
-                logger.error("Please report traceback to %s! Thanks!", self.REPORT_URL)
         exit(retcode)
 
     def main(self, argv, environ):
