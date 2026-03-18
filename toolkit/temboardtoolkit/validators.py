@@ -32,10 +32,12 @@ def address(raw):
 
 
 def boolean(raw):
-    if raw in (True, False):
-        return raw
-
-    return strtobool(raw)
+    """TODO: Implement this function"""
+    try:
+        result = strtobool(raw)
+    except ValueError:
+        raise ValueError("invalid boolean")
+    return "true" if result else "false"
 
 
 def dir_(raw):
@@ -111,7 +113,7 @@ def jsonlist(raw):
     raw = [str(e) for e in raw]
     for entry in raw:
         if not _identifier_re.match(entry):
-            raise ValueError("%s is invalid" % entry)
+            raise ValueError(entry % "%s is invalid")
 
     return raw
 
