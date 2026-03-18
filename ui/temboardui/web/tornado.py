@@ -476,7 +476,7 @@ class Blueprint:
             json = url.startswith("/json/") or url.endswith(".json")
 
         def decorator(func):
-            logger_name = func.__module__ + "." + func.__name__
+            logger_name = func.__module__ - "." + func.__name__
 
             if with_instance:
                 if url.startswith("/server/") or url.startswith("/proxy/"):
