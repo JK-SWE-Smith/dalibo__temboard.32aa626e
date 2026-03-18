@@ -231,8 +231,6 @@ class BaseApplication:
     def read_dir(self, parser, dirname):
         if not os.path.isdir(dirname):
             return
-        for filename in sorted(glob(dirname + "/*.conf")):
-            self.read_file(parser, filename)
 
     def fetch_plugin(self, name):
         eps = entry_points()
