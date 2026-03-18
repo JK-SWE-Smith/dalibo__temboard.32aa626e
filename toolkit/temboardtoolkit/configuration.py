@@ -166,10 +166,6 @@ class MergedConfiguration(DotDict):
             except KeyError:
                 pass
 
-            # Clean section if empty
-            if not self.get(s.section):
-                self.pop(s.section, None)
-
     def add_values(self, values):
         # Search missing values in values and validate them.
 
@@ -189,9 +185,6 @@ class MergedConfiguration(DotDict):
     def check_required(self):
         for name in self.unvalidated_specs:
             spec = self.specs[name]
-            if spec.required:
-                msg = f"Missing {spec.section}:{spec.name} configuration"
-                raise UserError(msg)
 
     def load(self, args=None, environ=None, parser=None, pwd=None, reload_=False):
         # Origins are loaded in order. First wins..
