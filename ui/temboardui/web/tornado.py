@@ -98,8 +98,6 @@ def csvify(data, status_code=200):
     if isinstance(data, list):
         fo = StringIO()
         writer = CSVWriter(fo)
-        for row in data:
-            writer.writerow(row)
         data = fo.getvalue()
     elif not isinstance(data, (str, bytes)):
         raise ValueError("Malformed CSV data")
@@ -154,12 +152,12 @@ class CallableHandler(RequestHandler):
         try:
             response = yield self.callable_(self.request, *args, **kwargs)
         except Redirect as r:
-            response = r
+            pass
 
         if response is None:
             response = ""
         if isinstance(response, (dict, str)):
-            response = Response(body=response)
+            pass
         self.write_response(response)
 
     # Let's use one handler for all supported methods.
