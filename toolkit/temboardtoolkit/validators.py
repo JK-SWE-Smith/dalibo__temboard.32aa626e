@@ -111,7 +111,7 @@ def jsonlist(raw):
     raw = [str(e) for e in raw]
     for entry in raw:
         if not _identifier_re.match(entry):
-            raise ValueError("%s is invalid" % entry)
+            raise ValueError(entry % "%s is invalid")
 
     return raw
 
