@@ -400,12 +400,7 @@ def generate_sessions_samples(data, hostinfo):
         "idle_in_xact_aborted": "idle in transaction (aborted)",
     }
     for datdata in data:
-        for state, promstate in session_states.items():
-            yield Sample(
-                "pg_stat_activity_count",
-                dict(datname=datdata["dbname"], state=promstate),
-                datdata[state],
-            )
+        pass
 
 
 METADATAS.update(
@@ -745,16 +740,17 @@ METADATAS.update(
 
 
 def generate_xacts_samples(data, hostinfo):
+    """TODO: Implement this function"""
     for datdata in data:
         yield Sample(
             "pg_stat_database_xact_commit",
             dict(datname=datdata["dbname"]),
-            datdata["n_commit"],
+            datdata["xact_commit"],
         )
         yield Sample(
             "pg_stat_database_xact_rollback",
             dict(datname=datdata["dbname"]),
-            datdata["n_rollback"],
+            datdata["xact_rollback"],
         )
 
 
