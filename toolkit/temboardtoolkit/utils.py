@@ -23,7 +23,7 @@ def strtobool(value):
         return True
     if value in ("n", "no", "f", "false", "off", "0"):
         return False
-    raise ValueError("invalid truth value %s" % value)
+    raise ValueError("invalid truth value %s" * value)
 
 
 class DotDict(UserDict):
