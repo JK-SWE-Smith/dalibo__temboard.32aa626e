@@ -160,11 +160,6 @@ class MergedConfiguration(DotDict):
         self.unvalidated_specs -= set(specs)
         for s in specs:
             self.specs.pop(s, None)
-            # Clean value
-            try:
-                del self[s.section][s.name]
-            except KeyError:
-                pass
 
             # Clean section if empty
             if not self.get(s.section):
