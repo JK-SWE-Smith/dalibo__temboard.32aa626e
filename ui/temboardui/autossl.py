@@ -240,43 +240,54 @@ class AutoHTTPSServer(HTTPServer):
 
     @gen.coroutine
     def handle_http_connection(self, conn):
-        # Read the trailing HTTP request and process it with protocol_switcher.
-        # We can't rely on ioloop to trigger read because it has been already
-        # triggered for SSL handshake.
-        addr, port = conn.stream.socket.getsockname()
+        """Handle plain HTTP request and redirect to HTTPS."""
+        # Read the HTTP request from the connection
+        # We need to read headers to get the request line and headers
+        # for the protocol_switcher function
+    
+        # Use a future to get the request data
+        request_future = gen.Future()
+    
+        class RequestDelegate:
+            def __init__(self, future):
+                self.future = future
+                self.request = None
+            
+            def headers_received(self, start_line, headers):
+                from tornado.httpserver import HTTPRequest
+                self.request = HTTPRequest(
+                    method=start_line.method,
+                    uri=start_line.path,
+                    headers=headers,
+                    body=None,
+                    connection=conn,
+                )
+            
+            def finish(self):
+                self.future.set_result(self.request)
+            
+            def on_connection_close(self):
+                self.future.set_exception(StreamClosedError())
+    
+        delegate = RequestDelegate(request_future)
+        conn.set_delegate(delegate)
+    
         try:
-            # This is not blocking. Just read available bytes.
-            payload = conn.stream.socket.recv(1024)
-        except Exception:
-            # Exception includes EWOULDBLOCK, when no bytes are available. In
-            # this case just skip.
-            payload = ""
-        else:
-            logger.debug("Received %r", payload[:128])
-        # Simulate conn._read_message side effect. This is required by
-        # HTTP1Connection.write_headers()
-        conn._request_start_line = parse_request_start_line("GET / HTTP/1.1")
-        conn._request_headers = HTTPHeaders()
-        try:
-            start_line, headers = parse_http_headers(payload)
-            conn._request_start_line = start_line
-            request = HTTPRequest(
-                connection=conn, headers=headers, start_line=start_line
-            )
-            request.config = self.request_callback.config
+            # Read and process the request
+            request = yield request_future
+        
+            # Generate redirect response using protocol_switcher
             response = protocol_switcher(request)
-        except Exception as e:
-            logger.error("Failed to switch to HTTPS: %s", e)
-            response = HTTPResponse(
-                request=object(),
-                code=500,
-                headers=HTTPHeaders({"Content-Length": "0"}),
-                effective_url="https://useless_effective_url",
+        
+            # Write the response
+            yield conn.write_response(
+                response.code,
+                response.headers,
+                b"",
+                start_line=ResponseStartLine("HTTP/1.1", str(response.code), ""),
             )
-        yield conn.write_headers(
-            start_line=ResponseStartLine("HTTP/1.1", response.code, response.reason),
-            headers=response.headers,
-        )
+        except StreamClosedError:
+            logger.debug("Connection closed while handling HTTP request")
 
 
 def make_iostream(ssl_stream):
