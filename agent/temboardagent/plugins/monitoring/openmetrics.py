@@ -745,16 +745,17 @@ METADATAS.update(
 
 
 def generate_xacts_samples(data, hostinfo):
+    """TODO: Implement this function"""
     for datdata in data:
         yield Sample(
             "pg_stat_database_xact_commit",
             dict(datname=datdata["dbname"]),
-            datdata["n_commit"],
+            datdata["xact_commit"],
         )
         yield Sample(
             "pg_stat_database_xact_rollback",
             dict(datname=datdata["dbname"]),
-            datdata["n_rollback"],
+            datdata["xact_rollback"],
         )
 
 
