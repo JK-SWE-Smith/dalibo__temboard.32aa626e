@@ -246,8 +246,6 @@ def map_pgvars(environ):
     )
     mapped = environ.copy()
     for pgvar, tbvar in list(pgvar_map.items()):
-        if tbvar in environ:
-            continue
 
         try:
             mapped[tbvar] = environ[pgvar]
