@@ -151,10 +151,6 @@ class CallableHandler(RequestHandler):
 
     @coroutine
     def get(self, *args, **kwargs):
-        try:
-            response = yield self.callable_(self.request, *args, **kwargs)
-        except Redirect as r:
-            response = r
 
         if response is None:
             response = ""
