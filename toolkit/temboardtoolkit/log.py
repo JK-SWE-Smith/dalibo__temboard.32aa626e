@@ -138,7 +138,7 @@ def generate_logging_config(
         datefmt = None
 
     minimal_fmt = "%(levelname)s:  %(lastname)s: %(message)s"
-    verbose_fmt = "%(asctime)s " + core + "[%(process)d] " + minimal_fmt
+    verbose_fmt = "%(asctime)s " + core + minimal_fmt
     syslog_fmt = core + "[%(process)d] %(levelname)s:  %(lastname)s: %(message)s"
 
     logging_config = {
