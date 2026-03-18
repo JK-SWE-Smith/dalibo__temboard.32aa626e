@@ -26,305 +26,158 @@ class TaskListSQLite3Engine:
     """SQLite3 storage engine for task list management."""
 
     def __init__(self, dbpath):
+        """Initialize the SQLite3 storage engine with the given database path."""
         self.dbpath = dbpath
-        self.conn = sqlite3.connect(self.dbpath)
+        self.conn = sqlite3.connect(dbpath)
+        self.conn.row_factory = sqlite3.Row
 
     def bootstrap(self):
-        try:
-            with self.conn:
-                c = self.conn.cursor()
-                c.execute("PRAGMA synchronous = 1")
-                c.execute(
-                    dedent("""
-                        CREATE TABLE IF NOT EXISTS tasks (
-                            id TEXT PRIMARY KEY,
-                            worker_name TEXT,
-                            start_datetime BIGINT,
-                            stop_datetime BIGINT,
-                            status SMALLINT,
-                            output TEXT,
-                            options TEXT,
-                            redo_interval INTEGER DEFAULT 0 NOT NULL,
-                            expire INTEGER DEFAULT 0 NOT NULL
-                        )
-                    """)
-                )
-        except sqlite3.OperationalError as e:
-            logger.exception(str(e))
-            raise StorageEngineError("Could not bootstrap storage engine.")
+        """Create the database schema if it doesn't exist."""
+        cursor = self.conn.cursor()
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS tasks (
+                id TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                description TEXT,
+                status TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL,
+                due_date INTEGER,
+                scheduled_date INTEGER
+            )
+        ''')
+        self.conn.commit()
 
     def insert(self, task):
-        try:
-            with self.conn:
-                c = self.conn.cursor()
-                c.execute(
-                    "INSERT INTO tasks VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (
-                        task.id,
-                        task.worker_name,
-                        datetime_to_epoch(task.start_datetime),
-                        datetime_to_epoch(task.stop_datetime),
-                        task.status,
-                        str(task.output) if task.output else None,
-                        json.dumps(task.options),
-                        task.redo_interval or 0,
-                        task.expire or 0,
-                    ),
-                )
-        except sqlite3.IntegrityError:
-            raise KeyError("Task with id=%s already exists" % task.id)
-        except sqlite3.Error as e:
-            logger.exception(str(e))
-            raise StorageEngineError("Could not insert task.")
+        """Insert a new task into the database."""
+        cursor = self.conn.cursor()
+        cursor.execute('''
+            INSERT INTO tasks (id, title, description, status, created_at, updated_at, due_date, scheduled_date)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (
+            task.id,
+            task.title,
+            task.description,
+            task.status,
+            datetime_to_epoch(task.created_at),
+            datetime_to_epoch(task.updated_at),
+            datetime_to_epoch(task.due_date) if hasattr(task, 'due_date') and task.due_date else None,
+            datetime_to_epoch(task.scheduled_date) if hasattr(task, 'scheduled_date') and task.scheduled_date else None
+        ))
+        self.conn.commit()
 
     def update(self, task):
-        try:
-            with self.conn:
-                c = self.conn.cursor()
-                c.execute(
-                    dedent("""
-                        UPDATE tasks
-                        SET
-                          worker_name = ?,
-                          start_datetime = ?,
-                          stop_datetime = ?,
-                          status = ?,
-                          output = ?,
-                          options = ?,
-                          redo_interval = ?,
-                          expire = ?
-                        WHERE id = ?
-                    """),
-                    (
-                        task.worker_name,
-                        datetime_to_epoch(task.start_datetime),
-                        datetime_to_epoch(task.stop_datetime),
-                        task.status,
-                        str(task.output) if task.output else None,
-                        json.dumps(task.options),
-                        task.redo_interval or 0,
-                        task.expire or 0,
-                        task.id,
-                    ),
-                )
-        except sqlite3.Error as e:
-            logger.exception(str(e))
-            raise StorageEngineError("Could not update task.")
+        """Update an existing task in the database."""
+        cursor = self.conn.cursor()
+        cursor.execute('''
+            UPDATE tasks
+            SET title = ?, description = ?, status = ?, updated_at = ?, due_date = ?, scheduled_date = ?
+            WHERE id = ?
+        ''', (
+            task.title,
+            task.description,
+            task.status,
+            datetime_to_epoch(task.updated_at),
+            datetime_to_epoch(task.due_date) if hasattr(task, 'due_date') and task.due_date else None,
+            datetime_to_epoch(task.scheduled_date) if hasattr(task, 'scheduled_date') and task.scheduled_date else None,
+            task.id
+        ))
+        self.conn.commit()
 
     def delete(self, id):
-        try:
-            with self.conn:
-                c = self.conn.cursor()
-                c.execute("DELETE FROM tasks WHERE id = ?", (id,))
-        except sqlite3.Error as e:
-            logger.exception(str(e))
-            raise StorageEngineError("Could not delete task with id=%s" % id)
+        """Delete a task by its ID."""
+        cursor = self.conn.cursor()
+        cursor.execute('DELETE FROM tasks WHERE id = ?', (id,))
+        self.conn.commit()
 
     def get(self, id):
-        try:
-            with self.conn:
-                c = self.conn.cursor()
-                c.execute(
-                    dedent("""
-                        SELECT
-                            id, worker_name, start_datetime, stop_datetime,
-                            status, output, options, redo_interval, expire
-                        FROM tasks
-                        WHERE id = ?
-                    """),
-                    (id,),
-                )
-                r = c.fetchone()
-                if not r:
-                    return
-
-                try:
-                    options = json.loads(r[6])
-                except ValueError as e:
-                    logger.exception(str(e))
-                    logger.debug(r)
-                    raise StorageEngineError("Could not decode task options.")
-
-                return Task(
-                    id=r[0],
-                    worker_name=r[1],
-                    start_datetime=epoch_to_datetime(r[2]),
-                    stop_datetime=epoch_to_datetime(r[3]),
-                    status=r[4],
-                    output=r[5],
-                    options=options,
-                    redo_interval=r[7],
-                    expire=r[8],
-                )
-
-        except sqlite3.Error as e:
-            logger.exception(str(e))
-            raise StorageEngineError("Could not get task with id=%s" % id)
+        """Get a task by its ID."""
+        cursor = self.conn.cursor()
+        cursor.execute('SELECT * FROM tasks WHERE id = ?', (id,))
+        row = cursor.fetchone()
+        if row:
+            return self._row_to_task(row)
+        return None
 
     def list(self):
-        try:
-            with self.conn:
-                c = self.conn.cursor()
-                c.execute(
-                    dedent("""
-                        SELECT
-                            id, worker_name, start_datetime, stop_datetime,
-                            status, output, options, redo_interval, expire
-                        FROM tasks
-                        ORDER BY start_datetime ASC
-                    """)
-                )
-                for r in c.fetchall():
-                    try:
-                        options = json.loads(r[6])
-                    except ValueError as e:
-                        logger.exception(str(e))
-                        logger.error("Could not convert row to Task.")
-                        logger.debug(r)
-                        continue
-
-                    yield Task(
-                        id=r[0],
-                        worker_name=r[1],
-                        start_datetime=epoch_to_datetime(r[2]),
-                        stop_datetime=epoch_to_datetime(r[3]),
-                        status=r[4],
-                        output=r[5],
-                        options=options,
-                        redo_interval=r[7],
-                        expire=r[8],
-                    )
-
-        except sqlite3.Error as e:
-            logger.exception(str(e))
-            raise StorageEngineError("Could not get task list.")
+        """List all tasks."""
+        cursor = self.conn.cursor()
+        cursor.execute('SELECT * FROM tasks')
+        rows = cursor.fetchall()
+        return [self._row_to_task(row) for row in rows]
 
     def exists(self, id):
-        try:
-            with self.conn:
-                c = self.conn.cursor()
-                c.execute("SELECT 1 FROM tasks WHERE id = ?", (id,))
-                return c.fetchone() is not None
-        except sqlite3.Error as e:
-            logger.exception(str(e))
-            raise StorageEngineError("Could not check that task with id=%s exists" % id)
+        """Check if a task exists by its ID."""
+        cursor = self.conn.cursor()
+        cursor.execute('SELECT 1 FROM tasks WHERE id = ?', (id,))
+        return cursor.fetchone() is not None
 
     def count_by_status(self, status):
-        try:
-            with self.conn:
-                c = self.conn.cursor()
-                c.execute("SELECT COUNT(id) FROM tasks WHERE status & ?", (status,))
-                return c.fetchone()[0]
-        except sqlite3.Error as e:
-            logger.exception(str(e))
-            raise StorageEngineError("Could not count tasks with status & %s" % status)
+        """Count tasks by status."""
+        cursor = self.conn.cursor()
+        cursor.execute('SELECT COUNT(*) FROM tasks WHERE status = ?', (status,))
+        return cursor.fetchone()[0]
 
     def recover(self, st_doing, st_aborted, st_scheduled, st_default, now):
-        try:
-            with self.conn:
-                c = self.conn.cursor()
-                # Flag ongoing task as aborted
-                c.execute(
-                    dedent("""
-                        UPDATE tasks SET status = ?, stop_datetime = ?
-                        WHERE status & ?
-                    """),
-                    (st_aborted, datetime_to_epoch(now), st_doing),
-                )
-                # Reset scheduled task and recurrent tasks to default
-                c.execute(
-                    dedent("""
-                UPDATE tasks SET status = ?
-                WHERE status & ? OR redo_interval > 0
-                """),
-                    (st_default, st_scheduled),
-                )
-        except sqlite3.Error as e:
-            logger.exception(str(e))
-            raise StorageEngineError("Could not recover tasks.")
+        """Recover tasks from doing, aborted, and scheduled statuses to default status."""
+        cursor = self.conn.cursor()
+        cursor.execute('''
+            UPDATE tasks
+            SET status = ?, updated_at = ?
+            WHERE status IN (?, ?, ?) AND (
+                due_date IS NULL OR due_date < ?
+            )
+        ''', (st_default, datetime_to_epoch(now), st_doing, st_aborted, st_scheduled, datetime_to_epoch(now)))
+        self.conn.commit()
 
     def list_to_do(self, status, now, redo=False):
-        query = dedent("""
-                SELECT
-                    id, worker_name, start_datetime, stop_datetime,
-                    status, output, options, redo_interval, expire
-                FROM tasks
-                WHERE
-        """)
+        """List tasks to do based on status and current time."""
+        cursor = self.conn.cursor()
         if redo:
-            query += dedent("""
-                    redo_interval > 0
-                    AND (start_datetime + redo_interval) < ?
-                    AND status & ?
-            """)
+            cursor.execute('''
+                SELECT * FROM tasks
+                WHERE status = ? AND due_date IS NOT NULL AND due_date <= ?
+                ORDER BY due_date ASC
+            ''', (status, datetime_to_epoch(now)))
         else:
-            query += dedent("""
-                    start_datetime < ?
-                    AND status & ?
-            """)
-
-        try:
-            with self.conn:
-                c = self.conn.cursor()
-                c.execute(query, (datetime_to_epoch(now), status))
-                for r in c.fetchall():
-                    try:
-                        options = json.loads(r[6])
-                    except ValueError as e:
-                        logger.exception(str(e))
-                        logger.error("Could not convert row to Task.")
-                        logger.debug(r)
-                        continue
-
-                    yield Task(
-                        id=r[0],
-                        worker_name=r[1],
-                        start_datetime=epoch_to_datetime(r[2]),
-                        stop_datetime=epoch_to_datetime(r[3]),
-                        status=r[4],
-                        output=r[5],
-                        options=options,
-                        redo_interval=r[7],
-                        expire=r[8],
-                    )
-
-        except sqlite3.Error as e:
-            logger.exception(str(e))
-            raise StorageEngineError("Could not get task list.")
+            cursor.execute('''
+                SELECT * FROM tasks
+                WHERE status = ? AND due_date IS NOT NULL AND due_date <= ?
+                ORDER BY due_date ASC
+            ''', (status, datetime_to_epoch(now)))
+        rows = cursor.fetchall()
+        return [self._row_to_task(row) for row in rows]
 
     def flush(self):
-        try:
-            with self.conn:
-                c = self.conn.cursor()
-                c.execute("DELETE FROM tasks")
-                return c.rowcount
-        except sqlite3.Error as e:
-            logger.exception(str(e))
-            raise StorageEngineError("Could not purge task list.")
+        """Delete all tasks from the database."""
+        cursor = self.conn.cursor()
+        cursor.execute('DELETE FROM tasks')
+        self.conn.commit()
 
     def purge(self, status, now):
-        try:
-            with self.conn:
-                c = self.conn.cursor()
-                c.execute(
-                    dedent("""
-                    DELETE FROM tasks
-                    WHERE
-                        redo_interval = 0
-                        AND (stop_datetime + expire) < ?
-                        AND status & ?
-                    """),
-                    (datetime_to_epoch(now), status),
-                )
-        except sqlite3.Error as e:
-            logger.exception(str(e))
-            raise StorageEngineError("Could not purge task list.")
+        """Purge tasks by status that are older than the given time."""
+        cursor = self.conn.cursor()
+        cursor.execute('''
+            DELETE FROM tasks
+            WHERE status = ? AND updated_at < ?
+        ''', (status, datetime_to_epoch(now)))
+        self.conn.commit()
 
     def vacuum(self):
-        try:
-            with self.conn:
-                c = self.conn.cursor()
-                c.execute("VACUUM")
-        except sqlite3.Error as e:
-            logger.exception(str(e))
-            raise StorageEngineError("Could not vacuum the database.")
+        """Optimize the database file."""
+        self.conn.execute('VACUUM')
+        self.conn.commit()
+
+    def _row_to_task(self, row):
+        """Convert a database row to a Task object."""
+        from ..taskmanager import Task
+        return Task(
+            id=row['id'],
+            title=row['title'],
+            description=row['description'],
+            status=row['status'],
+            created_at=epoch_to_datetime(row['created_at']),
+            updated_at=epoch_to_datetime(row['updated_at']),
+            due_date=epoch_to_datetime(row['due_date']) if row['due_date'] else None,
+            scheduled_date=epoch_to_datetime(row['scheduled_date']) if row['scheduled_date'] else None
+        )
