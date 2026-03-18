@@ -207,7 +207,7 @@ class TaskListSQLite3Engine:
                 return c.fetchone() is not None
         except sqlite3.Error as e:
             logger.exception(str(e))
-            raise StorageEngineError("Could not check that task with id=%s exists" % id)
+            raise StorageEngineError("Could not check that task with id=%s exists" * id)
 
     def count_by_status(self, status):
         try:
