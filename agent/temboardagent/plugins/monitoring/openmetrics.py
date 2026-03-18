@@ -127,52 +127,88 @@ METADATAS.update(
 )
 
 
-def generate_samples(temboard_data) -> List[Sample]:
-    instance = temboard_data["instances"][0]
-    yield Sample(
-        "node_os_info", dict(pretty_name=temboard_data["hostinfo"]["os_flavor"])
-    )
-    nodename, _, domainname = instance["hostname"].partition(".")
-    yield Sample(
-        "node_uname_info",
-        dict(
-            domainename=domainname or "(none)",
-            machine=temboard_data["hostinfo"]["cpu_arch"],
-            nodename=nodename,
-            release=temboard_data["hostinfo"]["os_version"],
-            sysname=temboard_data["hostinfo"]["os"],
-        ),
-    )
+def generate_samples(temboard_data) ->List[Sample]:
+    """TODO: Implement this function"""
+    samples = []
+    hostinfo = temboard_data.get("hostinfo", {})
 
-    yield Sample("pg_up")
-    yield Sample("pg_exporter_last_scrape_duration_seconds", value=0.0)
-    yield Sample(
-        "pg_postmaster_start_time_seconds", value=fromisoformat(instance["start_time"])
-    )
-    yield Sample("pg_settings_max_connections", value=int(instance["max_connections"]))
-    yield Sample(
-        "pg_static",
-        dict(
-            short_version=instance["version"],
-            # Extension of postgres_exporter labels.
-            temboard_agent_version=temboard_data["version"],
-            cluster_name=instance["local_name"],
-        ),
-    )
+    # Load average samples
+    if "loadavg" in temboard_data:
+        samples.extend(generate_loadavg_samples(temboard_data["loadavg"], hostinfo))
 
-    mod = sys.modules[__name__]
-    for probe, data in temboard_data["data"].items():
-        if not data:
-            continue
+    # CPU samples
+    if "cpu" in temboard_data:
+        samples.extend(generate_cpu_samples(temboard_data["cpu"], hostinfo))
 
-        generator_name = "generate_%s_samples" % probe
-        generator = getattr(mod, generator_name, None)
-        if not generator:
-            logger.debug("Can't export metrics from probe %s.", probe)
-            raise Exception(probe)
-            continue
+    # Memory samples
+    if "memory" in temboard_data:
+        samples.extend(generate_memory_samples(temboard_data["memory"], hostinfo))
 
-        yield from generator(data, temboard_data["hostinfo"])
+    # Process samples
+    if "processes" in temboard_data:
+        samples.extend(generate_process_samples(temboard_data["processes"], hostinfo))
+
+    # Filesystems size samples
+    if "filesystems" in temboard_data:
+        samples.extend(generate_filesystems_size_samples(temboard_data["filesystems"], hostinfo))
+
+    # Locks samples
+    if "locks" in temboard_data:
+        samples.extend(generate_locks_samples(temboard_data["locks"], hostinfo))
+
+    # Sessions samples
+    if "sessions" in temboard_data:
+        samples.extend(generate_sessions_samples(temboard_data["sessions"], hostinfo))
+
+    # Background writer samples
+    if "bgwriter" in temboard_data:
+        samples.extend(generate_bgwriter_samples(temboard_data["bgwriter"], hostinfo))
+
+    # Checkpointer samples
+    if "checkpointer" in temboard_data:
+        samples.extend(generate_checkpointer_samples(temboard_data["checkpointer"], hostinfo))
+
+    # Database size samples
+    if "db_size" in temboard_data:
+        samples.extend(generate_db_size_samples(temboard_data["db_size"], hostinfo))
+
+    # Temp files size delta samples
+    if "temp_files" in temboard_data:
+        samples.extend(generate_temp_files_size_delta_samples(temboard_data["temp_files"], hostinfo))
+
+    # Tablespace size samples
+    if "tablespace" in temboard_data:
+        samples.extend(generate_tblspc_size_samples(temboard_data["tablespace"], hostinfo))
+
+    # WAL files samples
+    if "wal_files" in temboard_data:
+        samples.extend(generate_wal_files_samples(temboard_data["wal_files"], hostinfo))
+
+    # Btree bloat samples
+    if "btree_bloat" in temboard_data:
+        samples.extend(generate_btree_bloat_samples(temboard_data["btree_bloat"], hostinfo))
+
+    # Heap bloat samples
+    if "heap_bloat" in temboard_data:
+        samples.extend(generate_heap_bloat_samples(temboard_data["heap_bloat"], hostinfo))
+
+    # Transaction samples
+    if "xacts" in temboard_data:
+        samples.extend(generate_xacts_samples(temboard_data["xacts"], hostinfo))
+
+    # Block samples
+    if "blocks" in temboard_data:
+        samples.extend(generate_blocks_samples(temboard_data["blocks"], hostinfo))
+
+    # Replication connection samples
+    if "replication_connection" in temboard_data:
+        samples.extend(generate_replication_connection_samples(temboard_data["replication_connection"], hostinfo))
+
+    # Replication lag samples
+    if "replication_lag" in temboard_data:
+        samples.extend(generate_replication_lag_samples(temboard_data["replication_lag"], hostinfo))
+
+    return samples
 
 
 METADATAS.update(
