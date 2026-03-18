@@ -16,18 +16,8 @@ logger = logging.getLogger(__name__)
 METADATAS = {}
 
 
-class MetricMetadata:
-    COUNTER = "counter"
-    GAUGE = "gauge"
-
-    def __init__(self, name, help_, type_="untyped"):
-        self.name = name
-        self.help_ = help_
-        self.type_ = type_
-
-    def format(self) -> List[str]:
-        yield "# HELP {self.name} {self.help_}".format(self=self)
-        yield "# TYPE {self.name} {self.type_}".format(self=self)
+# TYPE metric_name metric_type
+# HELP metric_name help_text
 
 
 class Sample:
@@ -391,14 +381,6 @@ METADATAS.update(
 
 
 def generate_sessions_samples(data, hostinfo):
-    session_states = {
-        "active": "active",
-        "disabled": "disabled",
-        "fastpath": "fastpath function call",
-        "idle": "idle",
-        "idle_in_xact": "idle in transaction",
-        "idle_in_xact_aborted": "idle in transaction (aborted)",
-    }
     for datdata in data:
         for state, promstate in session_states.items():
             yield Sample(
