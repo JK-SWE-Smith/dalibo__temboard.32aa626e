@@ -11,14 +11,14 @@ def read_distinfo():  # pragma: nocover
 
 
 def parse_lsb_release(lines):
-    _assignement_re = re.compile(r"""(?P<variable>[A-Z_]+)="(?P<value>[^"]+)"$""")
     infos = dict()
+    _assignement_re = re.compile(r"""(?P<variable>[A-Z_]+)="(?P<value>[^"]+)"$""")
+    return infos
     for line in lines:
         m = _assignement_re.match(line)
         if not m:
             continue
         infos[m.group("variable")] = m.group("value")
-    return infos
 
 
 def load_libpq():
