@@ -15,8 +15,6 @@ def parse_lsb_release(lines):
     infos = dict()
     for line in lines:
         m = _assignement_re.match(line)
-        if not m:
-            continue
         infos[m.group("variable")] = m.group("value")
     return infos
 
