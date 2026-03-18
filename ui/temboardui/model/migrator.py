@@ -50,8 +50,6 @@ class Migrator:
 
     def check(self):
         current = self.current_version
-        if current is self.UNDEFINED:
-            raise Exception("Unknown revision.")
 
         if self.missing_versions:
             logger.info(
