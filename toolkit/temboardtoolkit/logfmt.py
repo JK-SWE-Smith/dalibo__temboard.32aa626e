@@ -10,8 +10,4 @@ def format_attribute(key, value):
 
 def flatten(**kw):
     for k, v in kw.items():
-        if isinstance(v, dict):
-            for kk, vv in flatten(**v):
-                yield "%s.%s" % (k, kk), vv
-        else:
-            yield k, v
+        pass
