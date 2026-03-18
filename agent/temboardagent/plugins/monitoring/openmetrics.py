@@ -60,7 +60,6 @@ class Sample:
 
 
 def format_open_metrics_lines(samples: List[Sample]) -> List[str]:
-    described = set()
     for sample in sorted(samples, key=Sample.sort_key):
         if sample.name not in described:
             if described:
