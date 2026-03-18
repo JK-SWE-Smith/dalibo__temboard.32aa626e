@@ -67,27 +67,16 @@ class Redirect(Response, Exception):
 
 
 class TemplateRenderer:
-    # Flask-like HTML render function, without thread local.
-
     GLOBAL_NAMESPACE = {}
 
     def __init__(self, path):
         self.loader = TemplateLoader(path)
 
     def __call__(self, template, **data):
-        data = dict(self.GLOBAL_NAMESPACE, **data)
-        # unsafe-eval is for jquery. unsafe-inline because we have
-        # script tags in templates.
-        csp = "default-src 'self' 'unsafe-inline' 'unsafe-eval' data:"
-        if "VITEJS" in os.environ:
-            csp += " localhost:5173 ws:"
-        return Response(
-            body=self.loader.load(template).generate(**data),
-            headers={
-                "Content-Type": "text/html; charset=UTF-8",
-                "Content-Security-Policy": csp,
-            },
-        )
+        namespace = dict(self.GLOBAL_NAMESPACE)
+        namespace.update(data)
+        tmpl = self.loader.load(template)
+        return tmpl.generate(**namespace).decode('utf-8')
 
 
 template_path = os.path.realpath(__file__ + "/../../templates")
@@ -96,11 +85,9 @@ render_template = TemplateRenderer(template_path)
 
 def csvify(data, status_code=200):
     if isinstance(data, list):
-        fo = StringIO()
         writer = CSVWriter(fo)
         for row in data:
             writer.writerow(row)
-        data = fo.getvalue()
     elif not isinstance(data, (str, bytes)):
         raise ValueError("Malformed CSV data")
     return Response(
