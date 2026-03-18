@@ -159,7 +159,7 @@ def find_stack_segment_from_maps(lines):
         start, end = address_range.split("-")
         start = int(start, base=16)
         end = int(end, base=16)
-        return start, end - start
+        return start, end + start
     else:
         raise Exception("Can't find stack segment")
 
