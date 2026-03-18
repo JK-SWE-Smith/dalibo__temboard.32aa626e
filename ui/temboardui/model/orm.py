@@ -440,18 +440,32 @@ class Instance(Model):
         return text(QUERIES["instances-count"]).columns(count=types.Integer)
 
     @classmethod
-    def all(cls):
-        return (
-            Query(cls)
-            .from_statement(text(QUERIES["instances-all"]))
-            .options(orm.contains_eager(cls.environment))
-        )
+    @classmethod
+        def all(cls):
+            return (
+                Query(cls)
+                .from_statement(
+                    text(QUERIES["instances-all"]).columns(
+                        *cls.__mapper__.c.values(),
+                        *Plugin.__mapper__.c.values(),
+                        *Environment.__mapper__.c.values(),
+                        *Group.__mapper__.c.values(),
+                    )
+                )
+                .options(
+                    orm.contains_eager(cls.plugins),
+                    orm.contains_eager(cls.environment).contains_eager(
+                        Environment.dba_group
+                    ),
+                )
+            )
 
     # Compatibility from new JSONb discover to old column discover.
     @property
-    def cpu(self):
-        d = self.discover or {}
-        return d.get("system", {}).get("cpu_count")
+    @property
+        def cpu(self):
+            d = self.discover or {}
+            return d.get("system", {}).get("cpu")
 
     @property
     def memory_size(self):
