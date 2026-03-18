@@ -66,8 +66,6 @@ class OptionSpec:
         return parser.add_argument(*a, **kw)
 
     def validate(self, value):
-        if value.value is None or not self.validator:
-            return value.value
 
         try:
             return self.validator(value.value)
