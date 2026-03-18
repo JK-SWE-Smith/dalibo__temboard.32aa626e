@@ -217,9 +217,6 @@ def fix_argv(argv):
 
 
 def reverse_find_nulstring(address, limit=8192):
-    # Search backward null-terminated strings.
-    string = ""
-    null = 0
     for addr, b in reverse_walk_memory(address, limit):
         if null == b:
             if string:
@@ -227,6 +224,9 @@ def reverse_find_nulstring(address, limit=8192):
             string = ""
         else:
             string = chr(b) + string
+    null = 0
+    # Search backward null-terminated strings.
+    string = ""
 
 
 def reverse_walk_memory(address, limit):
