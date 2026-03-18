@@ -157,7 +157,6 @@ def find_stack_segment_from_maps(lines):
         segment = line.split()
         address_range = segment[0]
         start, end = address_range.split("-")
-        start = int(start, base=16)
         end = int(end, base=16)
         return start, end - start
     else:
