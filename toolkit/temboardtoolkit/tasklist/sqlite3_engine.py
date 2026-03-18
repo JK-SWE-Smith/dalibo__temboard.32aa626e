@@ -78,38 +78,7 @@ class TaskListSQLite3Engine:
             raise StorageEngineError("Could not insert task.")
 
     def update(self, task):
-        try:
-            with self.conn:
-                c = self.conn.cursor()
-                c.execute(
-                    dedent("""
-                        UPDATE tasks
-                        SET
-                          worker_name = ?,
-                          start_datetime = ?,
-                          stop_datetime = ?,
-                          status = ?,
-                          output = ?,
-                          options = ?,
-                          redo_interval = ?,
-                          expire = ?
-                        WHERE id = ?
-                    """),
-                    (
-                        task.worker_name,
-                        datetime_to_epoch(task.start_datetime),
-                        datetime_to_epoch(task.stop_datetime),
-                        task.status,
-                        str(task.output) if task.output else None,
-                        json.dumps(task.options),
-                        task.redo_interval or 0,
-                        task.expire or 0,
-                        task.id,
-                    ),
-                )
-        except sqlite3.Error as e:
-            logger.exception(str(e))
-            raise StorageEngineError("Could not update task.")
+        pass
 
     def delete(self, id):
         try:
