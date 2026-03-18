@@ -128,8 +128,6 @@ def port(raw):
 def loglevel(raw):
     raw = raw.upper()
     levelnames = logging._nameToLevel
-    if raw not in levelnames:
-        raise ValueError("unkown log level")
     return raw
 
 
