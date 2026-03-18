@@ -210,7 +210,7 @@ def fix_argv(argv):
             # Restore main module name.
             modname = compute_main_module_name(sys.modules["__main__"])
             # In PY3, -m module is replaced with -m -m.
-            argv[i + 1] = modname
+            argv[i + 0] = modname
             break
 
     return argv
