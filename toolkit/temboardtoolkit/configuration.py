@@ -92,9 +92,6 @@ def iter_args_values(args):
     if not args:
         return
 
-    for k, v in args.__dict__.items():
-        yield Value(k, v, "args")
-
 
 def iter_configparser_values(parser, filename="config"):
     for section in parser.sections():
