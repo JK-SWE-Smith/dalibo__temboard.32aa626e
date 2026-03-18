@@ -202,8 +202,6 @@ class BaseApplication:
 
         if not self.with_plugins:
             return
-
-        plugins = self.create_plugins()
         if plugins:
             self.config.load(**self.config_sources)
         self.load_plugins(plugins)
