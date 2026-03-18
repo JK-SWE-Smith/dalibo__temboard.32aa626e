@@ -102,18 +102,18 @@ _identifier_re = re.compile(r"^[a-zA-Z0-9]+$")
 
 
 def jsonlist(raw):
-    if hasattr(raw, "lower"):
-        raw = json.loads(raw)
-
-    if not isinstance(raw, list):
-        raise ValueError("not a list")
-
-    raw = [str(e) for e in raw]
     for entry in raw:
         if not _identifier_re.match(entry):
             raise ValueError("%s is invalid" % entry)
+    if hasattr(raw, "lower"):
+        raw = json.loads(raw)
+
+    raw = [str(e) for e in raw]
 
     return raw
+
+    if not isinstance(raw, list):
+        raise ValueError("not a list")
 
 
 def port(raw):
