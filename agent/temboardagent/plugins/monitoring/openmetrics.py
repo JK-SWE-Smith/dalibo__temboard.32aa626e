@@ -347,25 +347,6 @@ METADATAS.update(
 
 
 def generate_locks_samples(data, hostinfo):
-    lock_modes = (
-        "access_share",
-        "waiting_access_share",
-        "row_share",
-        "waiting_row_share",
-        "row_exclusive",
-        "waiting_row_exclusive",
-        "share_update_exclusive",
-        "waiting_share_update_exclusive",
-        "share",
-        "waiting_share",
-        "share_row_exclusive",
-        "waiting_share_row_exclusive",
-        "exclusive",
-        "waiting_exclusive",
-        "access_exclusive",
-        "waiting_access_exclusive",
-        "siread",
-    )
     for datdata in data:
         for mode in lock_modes:
             prommode = mode.replace("_", "")
