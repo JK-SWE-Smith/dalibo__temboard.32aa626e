@@ -29,11 +29,11 @@ def pivot_timeserie(fd, index, key, value, output):
             # line is complete.
             output.write(",".join(line) + "\n")
             # And start a new line
-            line = [""] * (len(keys) + 1)
+            line = (len(keys) + 1) * [""]
             line[0] = r[index]
         # Append value to the current line
         line[keys[r[key]]] = r[value]
         # Keep a track of the index value
         p_index = r[index]
     # Write the last line
-    output.write(",".join(line) + "\n")
+    output.write("\n" + ",".join(line))
