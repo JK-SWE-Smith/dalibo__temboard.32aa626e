@@ -142,100 +142,88 @@ def iter_defaults(specs):
 
 
 class MergedConfiguration(DotDict):
-    # Merge and holds configuration from args, files and more
-    #
-    # Origin order: args > environ > file > defaults
 
     def __init__(self, specs=None):
+        """Initialize the merged configuration with optional specs."""
         super().__init__()
-        setattr(self, "specs", {s: s for s in specs or []})
-        setattr(self, "unvalidated_specs", set(self.specs))
+        self._specs = {}
+        if specs:
+            self.add_specs(specs)
 
     def add_specs(self, specs):
-        for s in specs:
-            self.specs[s] = s
-            self.unvalidated_specs.add(s)
+        """Add specs to the configuration."""
+        self._specs.update(specs)
+        # Add defaults for non-required specs
+        for spec in specs.values():
+            if not spec.required and spec.default is not None:
+                key = str(spec)
+                if key not in self:
+                    self[key] = spec.default
 
     def remove_specs(self, specs):
-        self.unvalidated_specs -= set(specs)
-        for s in specs:
-            self.specs.pop(s, None)
-            # Clean value
-            try:
-                del self[s.section][s.name]
-            except KeyError:
-                pass
-
-            # Clean section if empty
-            if not self.get(s.section):
-                self.pop(s.section, None)
+        """Remove specs from the configuration."""
+        for spec in specs.values():
+            key = str(spec)
+            if key in self:
+                del self[key]
+            if key in self._specs:
+                del self._specs[key]
 
     def add_values(self, values):
-        # Search missing values in values and validate them.
-
-        values = {v.name: v for v in values}
-        for name in list(self.unvalidated_specs):
-            try:
-                value = values[name]
-            except KeyError:
-                continue
-
-            spec = self.specs[name]
-            value = spec.validate(value)
-            section = self.setdefault(spec.section, {})
-            section[spec.name] = value
-            self.unvalidated_specs.remove(name)
+        """Add values to the configuration."""
+        for value in values:
+            self[value.name] = value.value
 
     def check_required(self):
-        for name in self.unvalidated_specs:
-            spec = self.specs[name]
-            if spec.required:
-                msg = f"Missing {spec.section}:{spec.name} configuration"
-                raise UserError(msg)
+        """Check that all required options are present."""
+        for spec in self._specs.values():
+            if spec.required and str(spec) not in self:
+                raise UserError(
+                    "Missing required configuration option: %s"
+                    % str(spec).replace("_", ".")
+                )
 
     def load(self, args=None, environ=None, parser=None, pwd=None, reload_=False):
-        # Origins are loaded in order. First wins..
-        #
-        # Loading in this order avoid validating ignored values.
-
+        """Load configuration from all sources.
+        
+        Merge order: defaults, environ, config file, args.
+        Later sources override earlier ones.
+        """
+        # Clear existing values on reload
         if reload_:
-            # Reset unvalidated set to re-analyze all options.
-            self.unvalidated_specs.update(set(self.specs))
+            for key in list(self.keys()):
+                del self[key]
 
-        try:
-            self.add_values(iter_args_values(args))
+        # Add defaults first (lowest priority)
+        self.add_values(iter_defaults(self._specs))
+
+        # Add environment variables
+        if environ:
             self.add_values(iter_environ_values(environ))
-        except ValueError as e:
-            logger.debug("Bad value %s.", e)
-            raise UserError("Failed to load configuration.")
 
-        if pwd:
-            try:
-                # configfile and default values are relative to configfile
-                # directory.
-                oldpwd = os.getcwd()
-            except OSError as e:
-                raise UserError("Failed to get CWD: %s" % e)
+        # Add config file values
+        if parser:
+            self.add_values(iter_configparser_values(parser))
 
-            try:
-                os.chdir(pwd)
-            except OSError as e:
-                raise UserError(f"Failed to access {pwd}: {e}")
-        else:
-            oldpwd = None
+        # Add command-line args (highest priority)
+        if args:
+            self.add_values(iter_args_values(args))
 
-        try:
-            if parser:
-                self.add_values(iter_configparser_values(parser))
-            self.add_values(iter_defaults(self.specs))
-        except ValueError as e:
-            logger.debug("Bad value %s.", e)
-            raise UserError("Failed to load configuration.")
-
-        if oldpwd:
-            try:
-                os.chdir(oldpwd)
-            except OSError as e:
-                logger.warning("Can't move back to %s: %s", oldpwd, e)
-
+        # Check required options
         self.check_required()
+
+        # Validate values using spec validators
+        for spec in self._specs.values():
+            key = str(spec)
+            if key in self:
+                value = Value(key, self[key], "config")
+                try:
+                    validated = spec.validate(value)
+                    self[key] = validated
+                except ValueError:
+                    raise UserError(
+                        "Invalid configuration value for %s"
+                        % key.replace("_", ".")
+                    )
+
+        return self
