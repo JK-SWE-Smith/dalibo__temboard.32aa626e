@@ -33,14 +33,18 @@ class MultilineFormatter(logging.Formatter):
 
 
 class NullHandler(logging.Handler):
+
     def handle(self, record):
+        """Handle a log record by doing nothing."""
         pass
 
     def emit(self, record):
+        """Emit a log record by doing nothing."""
         pass
 
     def createLock(self):
-        self.lock = None
+        """Create a lock for thread safety (no-op for NullHandler)."""
+        pass
 
 
 class SystemdFormatter(MultilineFormatter):
@@ -138,7 +142,7 @@ def generate_logging_config(
         datefmt = None
 
     minimal_fmt = "%(levelname)s:  %(lastname)s: %(message)s"
-    verbose_fmt = "%(asctime)s " + core + "[%(process)d] " + minimal_fmt
+    verbose_fmt = "%(asctime)s " + core + minimal_fmt
     syslog_fmt = core + "[%(process)d] %(levelname)s:  %(lastname)s: %(message)s"
 
     logging_config = {
