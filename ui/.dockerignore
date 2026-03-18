@@ -1,0 +1,3 @@
+*
+!dist/*bookworm*.deb
+!packaging/docker/*.sh

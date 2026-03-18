@@ -1,0 +1,34 @@
+$primary: #3c424c;
+$undef: #ccc;
+$cat1: #78b8fa;
+$cat2: #fa9e78;
+$navbar-inverse-bg: $primary;
+$link-color: lighten(saturate($primary, 15%), 15%);
+
+@import "../node_modules/bootstrap/scss/functions";
+@import "../node_modules/bootstrap/scss/variables";
+
+$input-border-focus: $link-color;
+$grid-gutter-width: 20px;
+$spacer: $grid-gutter-width;
+$small-font-size: 85%;
+
+// Additional xxl grid tiers
+$grid-breakpoints: (
+  xs: 0,
+  sm: 576px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px,
+  xxl: 1500px,
+) !default;
+
+$custom-colors: (
+  "ok": $success,
+  "critical": $danger,
+  "undef": $undef,
+  "cat1": $cat1,
+  "cat2": $cat2,
+);
+$theme-colors: map-merge($theme-colors, $custom-colors);
+$popover-font-size: 1rem !default;

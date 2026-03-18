@@ -1,0 +1,16 @@
+check-manifest
+hupper
+pytest
+pytest-mock
+pytest-tornado
+pytz  # for dev/perfui/
+mock
+docutils
+pep440deb
+wheel
+ruff==0.14.4
+# For integration tests
+httpx
+selenium
+sh<2
+tenacity<8.4

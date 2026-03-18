@@ -1,0 +1,39 @@
+[project]
+name = "temboard-agent"
+version = "10.0.0"
+description = "PostgreSQL Remote Control Agent"
+readme = "README.md"
+requires-python = ">=3.9,<3.14"
+license = "PostgreSQL"
+authors = [
+    {name = "Dalibo", email = "contact@dalibo.com"},
+]
+classifiers = ["Private :: Do Not Upload"]
+dependencies = [
+    "cryptography",
+]
+
+[project.urls]
+Homepage = "https://labs.dalibo.com/temboard"
+Documentation = "https://temboard.readthedocs.io"
+Repository = "https://github.com/dalibo/temboard"
+Changelog = "https://github.com/dalibo/temboard/blob/master/CHANGELOG.md"
+
+[project.scripts]
+temboard-agent = "temboardagent.__main__:main"
+
+[project.entry-points."temboardagent.plugins"]
+activity = "temboardagent.plugins.activity:ActivityPlugin"
+dashboard = "temboardagent.plugins.dashboard:DashboardPlugin"
+maintenance = "temboardagent.plugins.maintenance:MaintenancePlugin"
+monitoring = "temboardagent.plugins.monitoring:MonitoringPlugin"
+pgconf = "temboardagent.plugins.pgconf:PgConfPlugin"
+statements = "temboardagent.plugins.statements:StatementsPlugin"
+
+[build-system]
+requires = ["uv_build>=0.9.10,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "temboardagent"
+module-root = ""

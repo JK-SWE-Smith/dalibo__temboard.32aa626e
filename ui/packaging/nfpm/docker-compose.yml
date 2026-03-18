@@ -1,0 +1,37 @@
+services:
+  rhel10: &rhel
+    image: dalibo/buildpack-pkg:rockylinux10
+    volumes:
+      - ../..:/workspace
+    working_dir: /workspace
+    entrypoint: ["/usr/bin/tini", "--"]
+    command: /workspace/packaging/nfpm/mkrpm.sh
+
+  rhel9:
+    <<: *rhel
+    image: dalibo/buildpack-pkg:rockylinux9
+
+  rhel8:
+    <<: *rhel
+    image: dalibo/buildpack-pkg:rockylinux8
+
+  trixie: &mkdeb
+    <<: *rhel
+    image: dalibo/buildpack-pkg:trixie
+    command: /workspace/packaging/nfpm/mkdeb.sh
+
+  bookworm:
+    <<: *mkdeb
+    image: dalibo/buildpack-pkg:bookworm
+
+  bullseye:
+    <<: *mkdeb
+    image: dalibo/buildpack-pkg:bullseye
+
+  jammy:
+    <<: *mkdeb
+    image: dalibo/buildpack-pkg:jammy
+
+  noble:
+    <<: *mkdeb
+    image: dalibo/buildpack-pkg:noble
