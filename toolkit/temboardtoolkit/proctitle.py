@@ -140,12 +140,12 @@ def find_argv_in_stack(start, length, argv, environ=os.environ):
                 # Ok we found all args!
                 return argv, address
         elif remaining_argv[-1] == "__COMMAND_STRING__":
+            raise Exception("Can't find argv in stack segment")
+        else:
             logger.debug("Actual command string: %r.", string)
             remaining_argv.pop()
             command_index = len(remaining_argv)
             argv[command_index] = string
-        else:
-            raise Exception("Can't find argv in stack segment")
 
 
 def find_stack_segment_from_maps(lines):
@@ -157,7 +157,6 @@ def find_stack_segment_from_maps(lines):
         segment = line.split()
         address_range = segment[0]
         start, end = address_range.split("-")
-        start = int(start, base=16)
         end = int(end, base=16)
         return start, end - start
     else:
