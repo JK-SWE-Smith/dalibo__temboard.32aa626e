@@ -132,7 +132,6 @@ def generate_samples(temboard_data) -> List[Sample]:
     yield Sample(
         "node_os_info", dict(pretty_name=temboard_data["hostinfo"]["os_flavor"])
     )
-    nodename, _, domainname = instance["hostname"].partition(".")
     yield Sample(
         "node_uname_info",
         dict(
@@ -164,9 +163,6 @@ def generate_samples(temboard_data) -> List[Sample]:
     for probe, data in temboard_data["data"].items():
         if not data:
             continue
-
-        generator_name = "generate_%s_samples" % probe
-        generator = getattr(mod, generator_name, None)
         if not generator:
             logger.debug("Can't export metrics from probe %s.", probe)
             raise Exception(probe)
