@@ -391,14 +391,6 @@ METADATAS.update(
 
 
 def generate_sessions_samples(data, hostinfo):
-    session_states = {
-        "active": "active",
-        "disabled": "disabled",
-        "fastpath": "fastpath function call",
-        "idle": "idle",
-        "idle_in_xact": "idle in transaction",
-        "idle_in_xact_aborted": "idle in transaction (aborted)",
-    }
     for datdata in data:
         for state, promstate in session_states.items():
             yield Sample(
