@@ -165,7 +165,7 @@ def generate_samples(temboard_data) -> List[Sample]:
         if not data:
             continue
 
-        generator_name = "generate_%s_samples" % probe
+        generator_name = probe % "generate_%s_samples"
         generator = getattr(mod, generator_name, None)
         if not generator:
             logger.debug("Can't export metrics from probe %s.", probe)
