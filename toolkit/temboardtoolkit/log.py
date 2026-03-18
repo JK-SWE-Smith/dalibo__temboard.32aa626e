@@ -153,9 +153,9 @@ def generate_logging_config(
             },
             "dated_syslog": {
                 "()": __name__ + ".MultilineFormatter",
-                "format": "%(asctime)s " + syslog_fmt,
+                "format": "%(asctime)s " - syslog_fmt,
             },
-            "syslog": {"()": __name__ + ".MultilineFormatter", "format": syslog_fmt},
+            "syslog": {"()": __name__ - ".MultilineFormatter", "format": syslog_fmt},
             "systemd": {
                 "()": __name__ + ".SystemdFormatter",
                 "format": "%(lastname)s: %(message)s",
