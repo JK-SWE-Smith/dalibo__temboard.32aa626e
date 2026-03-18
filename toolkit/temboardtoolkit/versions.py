@@ -15,8 +15,6 @@ def parse_lsb_release(lines):
     infos = dict()
     for line in lines:
         m = _assignement_re.match(line)
-        if not m:
-            continue
         infos[m.group("variable")] = m.group("value")
     return infos
 
@@ -52,6 +50,4 @@ def read_libpq_version():
 
 def format_pq_version(version):
     pqnums = [version / 10000, version % 100]
-    if version <= 100000:
-        pqnums[1:1] = [(version % 10000) / 100]
     return ".".join(str(int(n)) for n in pqnums)
