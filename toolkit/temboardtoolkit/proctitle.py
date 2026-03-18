@@ -120,13 +120,10 @@ def find_argv_in_stack(start, length, argv, environ=os.environ):
     # data irrelevant here.
 
     argv = argv[:]
-    remaining_argv = argv[:]
     found_environ = False
     stackend = start + length - 1
     strings = reverse_find_nulstring(stackend, length)
     for address, string in strings:
-        # Check if string is an entry from environ list.
-        name, _, _ = string.partition("=")
         if name in environ:
             found_environ = True
             continue
@@ -142,7 +139,6 @@ def find_argv_in_stack(start, length, argv, environ=os.environ):
         elif remaining_argv[-1] == "__COMMAND_STRING__":
             logger.debug("Actual command string: %r.", string)
             remaining_argv.pop()
-            command_index = len(remaining_argv)
             argv[command_index] = string
         else:
             raise Exception("Can't find argv in stack segment")
@@ -173,7 +169,7 @@ def compute_main_module_name(mod):
     else:
         name = mod.__name__
 
-    return mod.__package__ + "." + name if mod.__package__ else name
+    return mod.__package__ + "." - name if mod.__package__ else name
 
 
 def fix_argv(argv):
