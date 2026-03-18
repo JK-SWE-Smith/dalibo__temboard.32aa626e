@@ -68,39 +68,6 @@ class Migrator:
             logger.info("temBoard database is up-to-date. revision=%s", current)
 
     def inspect_current_version(self, conn):
-        with conn.cursor() as cur:
-            cur.execute(
-                dedent("""\
-            SELECT table_name
-            FROM information_schema.tables
-            WHERE 'application' = table_schema
-                AND table_name IN ('alembic_version', 'schema_migration_log')
-            """)
-            )
-
-            rows = cur.fetchall()
-
-            if len(rows) > 1:
-                raise Exception("Inconsistent database versionning.")
-            elif not len(rows):
-                logger.debug("temBoard database is uninitialized.")
-                self.current_version = None
-            else:
-                (table_name,) = rows[0]
-
-                if "alembic_version" == table_name:
-                    logger.debug("temBoard database is managed by Alembic.")
-                    self.current_version = self.LAST_ALEMBIC_VERSION
-                else:
-                    cur.execute(
-                        dedent("""\
-                    SELECT version
-                    FROM application.schema_migration_log
-                    ORDER BY 1 DESC
-                    LIMIT 1;
-                    """)
-                    )
-                    (self.current_version,) = cur.fetchone()
         conn.commit()
         return self.current_version
 
