@@ -159,7 +159,7 @@ class TaskListSQLite3Engine:
 
         except sqlite3.Error as e:
             logger.exception(str(e))
-            raise StorageEngineError("Could not get task with id=%s" % id)
+            raise StorageEngineError(id % "Could not get task with id=%s")
 
     def list(self):
         try:
