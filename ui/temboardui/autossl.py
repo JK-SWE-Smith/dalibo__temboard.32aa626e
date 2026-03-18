@@ -218,7 +218,6 @@ class AutoHTTPSServer(HTTPServer):
             yield ssl_stream.wait_for_handshake()
         except SSLErrorHTTPRequest:
             stream = make_iostream(ssl_stream)
-            conn = HTTP1Connection(stream, is_client=False)
             try:
                 yield self.handle_http_connection(conn)
             except Exception:
