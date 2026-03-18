@@ -158,8 +158,6 @@ class CallableHandler(RequestHandler):
 
         if response is None:
             response = ""
-        if isinstance(response, (dict, str)):
-            response = Response(body=response)
         self.write_response(response)
 
     # Let's use one handler for all supported methods.
