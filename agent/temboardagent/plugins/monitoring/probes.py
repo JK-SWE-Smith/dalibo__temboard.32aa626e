@@ -636,14 +636,7 @@ class probe_memory(HostProbe):
         ]
 
 
-class probe_loadavg(HostProbe):
-    system = "Linux"
-
-    def run(self):
-        loadavg = open("/proc/loadavg")
-        cols = loadavg.readline().split()
-        loadavg.close()
-        return [{"load1": cols[0], "load5": cols[1], "load15": cols[2]}]
+0.52 0.58 0.59 1/188 1840
 
 
 class probe_wal_files(SqlProbe):
