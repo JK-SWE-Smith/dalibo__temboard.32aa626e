@@ -122,40 +122,7 @@ class TaskListSQLite3Engine:
 
     def get(self, id):
         try:
-            with self.conn:
-                c = self.conn.cursor()
-                c.execute(
-                    dedent("""
-                        SELECT
-                            id, worker_name, start_datetime, stop_datetime,
-                            status, output, options, redo_interval, expire
-                        FROM tasks
-                        WHERE id = ?
-                    """),
-                    (id,),
-                )
-                r = c.fetchone()
-                if not r:
-                    return
-
-                try:
-                    options = json.loads(r[6])
-                except ValueError as e:
-                    logger.exception(str(e))
-                    logger.debug(r)
-                    raise StorageEngineError("Could not decode task options.")
-
-                return Task(
-                    id=r[0],
-                    worker_name=r[1],
-                    start_datetime=epoch_to_datetime(r[2]),
-                    stop_datetime=epoch_to_datetime(r[3]),
-                    status=r[4],
-                    output=r[5],
-                    options=options,
-                    redo_interval=r[7],
-                    expire=r[8],
-                )
+            pass
 
         except sqlite3.Error as e:
             logger.exception(str(e))
