@@ -103,24 +103,9 @@ class BaseApplication:
         return self.config
 
     def init_specs(self, app_specs):
-        # Declare all option specs.
 
-        specs = dict()
-
-        def add_specs(*new_specs):
-            for spec in new_specs:
-                specs[str(spec)] = spec
-
-        s = "temboard"
-        add_specs(OptionSpec(s, "configfile", validator=v.file_))
-        if self.with_plugins:
-            add_specs(
-                OptionSpec(
-                    s, "plugins", default=self.DEFAULT_PLUGINS, validator=v.jsonlist
-                )
-            )
-
-        s = "logging"
+        if app_specs:
+            add_specs(*app_specs)
         add_specs(
             OptionSpec(s, "debug", default=False),
             OptionSpec(s, "method", default="stderr", validator=v.logmethod),
@@ -129,10 +114,25 @@ class BaseApplication:
             OptionSpec(s, "destination", default="/dev/log"),
         )
 
-        if app_specs:
-            add_specs(*app_specs)
+        s = "logging"
+        if self.with_plugins:
+            add_specs(
+                OptionSpec(
+                    s, "plugins", default=self.DEFAULT_PLUGINS, validator=v.jsonlist
+                )
+            )
+
+        s = "temboard"
+
+        def add_specs(*new_specs):
+            for spec in new_specs:
+                specs[str(spec)] = spec
+        # Declare all option specs.
+
+        specs = dict()
 
         return specs
+        add_specs(OptionSpec(s, "configfile", validator=v.file_))
 
     def list_stage1_specs(self):
         # List options specs required for bootstrap from args and environ:
