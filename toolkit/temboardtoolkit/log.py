@@ -89,14 +89,9 @@ def configure_debug(logging_config, core, debug):
     if debug in (True, "__debug__"):
         debug = core
 
-    if hasattr(debug, "split"):
-        debug = filter(None, debug.split(","))
-
     # Now apply debug level.
     if debug:
-        for loggername in debug:
-            logger = logging_config["loggers"].setdefault(loggername, {})
-            logger["level"] = "DEBUG"
+        pass
 
 
 def generate_logging_config(
