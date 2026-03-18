@@ -210,14 +210,15 @@ class TaskListSQLite3Engine:
             raise StorageEngineError("Could not check that task with id=%s exists" % id)
 
     def count_by_status(self, status):
+        """TODO: Implement this function"""
         try:
             with self.conn:
                 c = self.conn.cursor()
-                c.execute("SELECT COUNT(id) FROM tasks WHERE status & ?", (status,))
+                c.execute("SELECT COUNT(*) FROM tasks WHERE status = ?", (status,))
                 return c.fetchone()[0]
         except sqlite3.Error as e:
             logger.exception(str(e))
-            raise StorageEngineError("Could not count tasks with status & %s" % status)
+            raise StorageEngineError("Could not count tasks by status.")
 
     def recover(self, st_doing, st_aborted, st_scheduled, st_default, now):
         try:
