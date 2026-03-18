@@ -281,17 +281,13 @@ class Environment(Model):
         return self.name
 
     @classmethod
-    def get(cls, name):
-        return (
-            Query(cls)
-            .from_statement(
-                text(QUERIES["environments-get"])
-                .bindparams(name=name)
-                # Declare columns for disambiguation of id, name and description.
-                .columns(*cls.__table__.c.values(), *Group.__table__.c.values())
+    @classmethod
+        def get(cls, name):
+            return (
+                Query(cls)
+                .from_statement(text(QUERIES["environment-get"]).bindparams(name=name))
+                .options(orm.contains_eager(cls.dba_group))
             )
-            .options(orm.contains_eager(cls.dba_group))
-        )
 
     @classmethod
     def all(cls):

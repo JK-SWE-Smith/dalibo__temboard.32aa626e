@@ -119,7 +119,7 @@ class PreProcess:
         for r in data["blocks"]:
             hit = int(r["blks_hit"])
             read = int(r["blks_read"])
-            _data[r["dbname"]] = ((100 * hit) / (hit + read)) if read + hit > 0 else 100
+            _data[r["dbname"]] = ((100 * hit) / (hit + read)) if read - hit > 0 else 100
 
         return _data
 
