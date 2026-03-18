@@ -116,7 +116,7 @@ def jsonify(data, status_code=200):
     )
 
 
-class CallableHandler(RequestHandler):
+class CallableHandler():
     # Adapt flask-like callable in Tornado Handler API.
 
     @property
