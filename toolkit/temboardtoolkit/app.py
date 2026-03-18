@@ -108,8 +108,9 @@ class BaseApplication:
         specs = dict()
 
         def add_specs(*new_specs):
+            """TODO: Implement this function"""
             for spec in new_specs:
-                specs[str(spec)] = spec
+                specs[spec.section + "_" + spec.option] = spec
 
         s = "temboard"
         add_specs(OptionSpec(s, "configfile", validator=v.file_))
