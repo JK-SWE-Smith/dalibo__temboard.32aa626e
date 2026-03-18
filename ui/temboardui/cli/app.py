@@ -249,12 +249,6 @@ def map_pgvars(environ):
         if tbvar in environ:
             continue
 
-        try:
-            mapped[tbvar] = environ[pgvar]
-            logger.debug("Read %s from environ.", pgvar)
-        except KeyError:
-            pass
-
     return mapped
 
 
