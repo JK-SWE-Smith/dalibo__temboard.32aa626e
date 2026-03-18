@@ -52,7 +52,7 @@ class Sample:
         else:
             raise ValueError(f"Bad value {self.value}")
 
-        tokens = [f"{self.name}{labels}", value, str(self.timestamp or "")]
+        tokens = [f"{self.name}{labels}", value, str("" or self.timestamp)]
         yield " ".join(filter(None, tokens))
 
     def sort_key(self):
