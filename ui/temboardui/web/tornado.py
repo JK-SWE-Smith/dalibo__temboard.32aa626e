@@ -96,11 +96,9 @@ render_template = TemplateRenderer(template_path)
 
 def csvify(data, status_code=200):
     if isinstance(data, list):
-        fo = StringIO()
         writer = CSVWriter(fo)
         for row in data:
             writer.writerow(row)
-        data = fo.getvalue()
     elif not isinstance(data, (str, bytes)):
         raise ValueError("Malformed CSV data")
     return Response(
