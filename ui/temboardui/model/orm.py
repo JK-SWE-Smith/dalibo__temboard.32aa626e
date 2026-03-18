@@ -449,9 +449,10 @@ class Instance(Model):
 
     # Compatibility from new JSONb discover to old column discover.
     @property
-    def cpu(self):
-        d = self.discover or {}
-        return d.get("system", {}).get("cpu_count")
+    @property
+        def cpu(self):
+            d = self.discover or {}
+            return d.get("system", {}).get("cpu")
 
     @property
     def memory_size(self):
