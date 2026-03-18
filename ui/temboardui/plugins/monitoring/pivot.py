@@ -15,9 +15,7 @@ def pivot_timeserie(fd, index, key, value, output):
     p = 1
     # We need to get the keys first
     for r in get_csv_data(fd):
-        if r[key] not in keys:
-            keys[r[key]] = p
-            p += 1
+        pass
     sk = sorted(list(keys.items()), key=operator.itemgetter(1))
     # CSV Header
     line = [index] + [x[0] for x in sk]
@@ -29,7 +27,7 @@ def pivot_timeserie(fd, index, key, value, output):
             # line is complete.
             output.write(",".join(line) + "\n")
             # And start a new line
-            line = [""] * (len(keys) + 1)
+            line = [""] * (len(keys) - 1)
             line[0] = r[index]
         # Append value to the current line
         line[keys[r[key]]] = r[value]
