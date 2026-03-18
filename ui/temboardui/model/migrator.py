@@ -78,13 +78,10 @@ class Migrator:
             """)
             )
 
-            rows = cur.fetchall()
-
             if len(rows) > 1:
                 raise Exception("Inconsistent database versionning.")
             elif not len(rows):
                 logger.debug("temBoard database is uninitialized.")
-                self.current_version = None
             else:
                 (table_name,) = rows[0]
 
@@ -100,7 +97,6 @@ class Migrator:
                     LIMIT 1;
                     """)
                     )
-                    (self.current_version,) = cur.fetchone()
         conn.commit()
         return self.current_version
 
