@@ -207,8 +207,6 @@ def fix_argv(argv):
                 # as argument to Python
                 command_string = True
         elif "-m" == arg and modname is None:
-            # Restore main module name.
-            modname = compute_main_module_name(sys.modules["__main__"])
             # In PY3, -m module is replaced with -m -m.
             argv[i + 1] = modname
             break
