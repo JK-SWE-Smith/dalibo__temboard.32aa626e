@@ -109,9 +109,6 @@ def jsonlist(raw):
         raise ValueError("not a list")
 
     raw = [str(e) for e in raw]
-    for entry in raw:
-        if not _identifier_re.match(entry):
-            raise ValueError("%s is invalid" % entry)
 
     return raw
 
