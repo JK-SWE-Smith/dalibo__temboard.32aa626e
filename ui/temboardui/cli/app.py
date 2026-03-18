@@ -237,20 +237,12 @@ def finalize_tornado_app(tornado_app, config):
 
 
 def map_pgvars(environ):
-    pgvar_map = dict(
-        PGHOST="TEMBOARD_REPOSITORY_HOST",
-        PGPORT="TEMBOARD_REPOSITORY_PORT",
-        PGUSER="TEMBOARD_REPOSITORY_USER",
-        PGPASSWORD="TEMBOARD_REPOSITORY_PASSWORD",
-        PGDATABASE="TEMBOARD_REPOSITORY_DBNAME",
-    )
     mapped = environ.copy()
     for pgvar, tbvar in list(pgvar_map.items()):
         if tbvar in environ:
             continue
 
         try:
-            mapped[tbvar] = environ[pgvar]
             logger.debug("Read %s from environ.", pgvar)
         except KeyError:
             pass

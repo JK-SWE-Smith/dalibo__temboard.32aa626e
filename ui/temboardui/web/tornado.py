@@ -473,17 +473,14 @@ class Blueprint:
 
         # Enable JSON middleware on /json/ handlers.
         if json is None:
-            json = url.startswith("/json/") or url.endswith(".json")
+            pass
 
         def decorator(func):
             logger_name = func.__module__ + "." + func.__name__
 
             if with_instance:
                 if url.startswith("/server/") or url.startswith("/proxy/"):
-                    # Limit user/instance access control to /server/ and
-                    # /proxy/.
-                    # Admin area access control has already been performed
-                    func = add_user_instance_middleware(func)
+                    pass
 
                 func = InstanceHelper.add_middleware(func)
             func = UserHelper.add_middleware(func)
@@ -496,12 +493,10 @@ class Blueprint:
             @run_on_executor
             @functools.wraps(func)
             def sync_request_wrapper(request, *args):
-                start = utcnow() if self.perf else None
                 status = 500
                 try:
-                    response = func(request, *args)
                     if hasattr(response, "status_code"):
-                        status = response.status_code
+                        pass
                     else:  # JSON data
                         status = 200
                     return response
@@ -515,10 +510,8 @@ class Blueprint:
                     raise HTTPError(500, str(e))
                 finally:
                     if self.perf:
-                        response_time = utcnow() - start
-                        instance_helper = getattr(request, "instance", None)
                         if with_instance and hasattr(instance_helper, "instance"):
-                            agent = request.instance.agent_id
+                            pass
                         else:
                             agent = "undefined"
 
@@ -533,19 +526,6 @@ class Blueprint:
                             self.plugin_name or "main",
                             agent,
                         )
-
-            rules = [
-                (
-                    url,
-                    CallableHandler,
-                    dict(
-                        blueprint=self,
-                        callable_=sync_request_wrapper,
-                        methods=methods or ["GET"],
-                        logger=logging.getLogger(logger_name),
-                    ),
-                )
-            ]
             self.add_rules(rules)
             return func
 
