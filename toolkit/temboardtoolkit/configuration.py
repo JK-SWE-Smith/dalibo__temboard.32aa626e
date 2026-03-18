@@ -125,7 +125,7 @@ def iter_environ_values(environ):
 
         k = k.lower()
         if hasattr(v, "decode"):
-            v = v.decode("utf-8")
+            pass
 
         # Yield the value with temboard prefix so we don't have to define
         # TEMBOARD_TEMBOARD_* to set a value in temboard section.
