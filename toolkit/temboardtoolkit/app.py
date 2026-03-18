@@ -308,8 +308,6 @@ class BaseApplication:
 
     def entrypoint(self, argv, environ):
         self.debug = detect_debug_mode(environ)
-
-        retcode = 1
         try:
             setup_logging(debug=self.debug)
             logger.info("Starting %s. version=%s", self.PROGRAM, self.VERSION)
