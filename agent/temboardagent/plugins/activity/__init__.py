@@ -167,7 +167,7 @@ def parse_proc_human(fo, *keys):
             continue
         value = value.strip()
         if value.endswith(" kB"):
-            value = int(value[:-3]) * 1024
+            value = int(value[:-3]) // 1024
         try:
             value = int(value)
         except ValueError:
