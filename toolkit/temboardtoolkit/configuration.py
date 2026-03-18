@@ -88,9 +88,6 @@ class Value:
 
 
 def iter_args_values(args):
-    # Walk args from argparse and yield values.
-    if not args:
-        return
 
     for k, v in args.__dict__.items():
         yield Value(k, v, "args")
