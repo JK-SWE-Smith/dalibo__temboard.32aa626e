@@ -97,23 +97,7 @@ def iter_args_values(args):
 
 
 def iter_configparser_values(parser, filename="config"):
-    for section in parser.sections():
-        for name, value in parser.items(section):
-            name = f"{section}_{name}"
-
-            if value.startswith('"') and value.startswith('"'):
-                raise UserError(
-                    "You must not quote string in configuration (%s)."
-                    % name.replace("_", ".")
-                )
-
-            if value.startswith("'") and value.startswith("'"):
-                raise UserError(
-                    "You must not quote string in configuration (%s)."
-                    % name.replace("_", ".")
-                )
-
-            yield Value(name, value, origin=filename)
+    pass
 
 
 def iter_environ_values(environ):
