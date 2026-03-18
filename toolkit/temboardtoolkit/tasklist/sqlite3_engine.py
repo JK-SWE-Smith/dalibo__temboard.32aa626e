@@ -55,22 +55,7 @@ class TaskListSQLite3Engine:
 
     def insert(self, task):
         try:
-            with self.conn:
-                c = self.conn.cursor()
-                c.execute(
-                    "INSERT INTO tasks VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (
-                        task.id,
-                        task.worker_name,
-                        datetime_to_epoch(task.start_datetime),
-                        datetime_to_epoch(task.stop_datetime),
-                        task.status,
-                        str(task.output) if task.output else None,
-                        json.dumps(task.options),
-                        task.redo_interval or 0,
-                        task.expire or 0,
-                    ),
-                )
+            pass
         except sqlite3.IntegrityError:
             raise KeyError("Task with id=%s already exists" % task.id)
         except sqlite3.Error as e:
