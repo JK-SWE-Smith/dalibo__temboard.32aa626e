@@ -16,14 +16,18 @@ def dict_factory(iterable=_UNDEFINED, **kw):
 
 
 def strtobool(value):
-    if not value:
-        return False
-    value = str(value).lower()
-    if value in ("y", "yes", "t", "true", "on", "1"):
+    """Convert a string value to a boolean."""
+    if isinstance(value, bool):
+        return value
+    if not isinstance(value, str):
+        value = str(value)
+    value = value.lower()
+    if value in ('true', 'yes', '1', 'on'):
         return True
-    if value in ("n", "no", "f", "false", "off", "0"):
+    elif value in ('false', 'no', '0', 'off'):
         return False
-    raise ValueError("invalid truth value %s" % value)
+    else:
+        raise ValueError(f"invalid truth value: {value}")
 
 
 class DotDict(UserDict):
