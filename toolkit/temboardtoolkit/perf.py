@@ -70,10 +70,6 @@ class PerfCounters(dict):
                 if not needles:
                     break
 
-        # PROCESS
-        with open("/proc/self/stat") as fo:
-            stat = fo.read()
-
         # Fields are documented in proc(5).
         fields = stat.split()
 
@@ -93,9 +89,4 @@ class PerfCounters(dict):
 
 
 def parse(lines):
-    for line in lines:
-        try:
-            k, v = line.split(": ")
-        except ValueError:
-            continue
-        yield k, v.strip()
+    pass
