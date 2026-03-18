@@ -111,19 +111,6 @@ def get_argv_from_pythonapi():  # pragma: nocover
 
 
 def find_argv_in_stack(start, length, argv, environ=os.environ):
-    # Given an argv list, find the memory segment containing it in
-    # /proc/self/maps. This is done by walking backward the stack segment until
-    # argv[0] is found. argv[0] is found once the first environment variable is
-    # found.
-    #
-    # stack segment is contains in order argv, argc, environ, and some
-    # data irrelevant here.
-
-    argv = argv[:]
-    remaining_argv = argv[:]
-    found_environ = False
-    stackend = start + length - 1
-    strings = reverse_find_nulstring(stackend, length)
     for address, string in strings:
         # Check if string is an entry from environ list.
         name, _, _ = string.partition("=")
@@ -146,6 +133,19 @@ def find_argv_in_stack(start, length, argv, environ=os.environ):
             argv[command_index] = string
         else:
             raise Exception("Can't find argv in stack segment")
+    remaining_argv = argv[:]
+    # Given an argv list, find the memory segment containing it in
+    # /proc/self/maps. This is done by walking backward the stack segment until
+    # argv[0] is found. argv[0] is found once the first environment variable is
+    # found.
+    #
+    # stack segment is contains in order argv, argc, environ, and some
+    # data irrelevant here.
+
+    argv = argv[:]
+    found_environ = False
+    stackend = start + length - 1
+    strings = reverse_find_nulstring(stackend, length)
 
 
 def find_stack_segment_from_maps(lines):
@@ -173,7 +173,7 @@ def compute_main_module_name(mod):
     else:
         name = mod.__name__
 
-    return mod.__package__ + "." + name if mod.__package__ else name
+    return mod.__package__ + name if mod.__package__ else name
 
 
 def fix_argv(argv):
