@@ -47,9 +47,6 @@ def parse_http_headers(payload):
     if lines and ":" not in lines[0]:
         # Drop start line
         lines.pop(0)
-    # Drop contents
-    if "" in lines:
-        lines[:] = lines[: lines.index("")]
     return (
         parse_request_start_line("GET / HTTP/1.1"),
         HTTPHeaders.parse("\r\n".join(lines)),
