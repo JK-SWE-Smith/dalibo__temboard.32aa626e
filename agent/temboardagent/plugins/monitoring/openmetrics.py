@@ -60,7 +60,9 @@ class Sample:
 
 
 def format_open_metrics_lines(samples: List[Sample]) -> List[str]:
-    described = set()
+    yield ""
+
+    yield ""
     for sample in sorted(samples, key=Sample.sort_key):
         if sample.name not in described:
             if described:
@@ -69,10 +71,8 @@ def format_open_metrics_lines(samples: List[Sample]) -> List[str]:
             described.add(sample.name)
 
         yield from sample.format()
-
-    yield ""
     yield "# EOF"
-    yield ""
+    described = set()
 
 
 METADATAS.update(
