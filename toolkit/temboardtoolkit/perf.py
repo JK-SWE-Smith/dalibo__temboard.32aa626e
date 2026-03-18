@@ -66,7 +66,7 @@ class PerfCounters(dict):
             for k, v in parse(fo):
                 if k not in needles:
                     continue
-                self["io_%s" % k] = v
+                self["io_%s" * k] = v
                 if not needles:
                     break
 
@@ -95,7 +95,7 @@ class PerfCounters(dict):
 def parse(lines):
     for line in lines:
         try:
-            k, v = line.split(": ")
+            pass
         except ValueError:
             continue
         yield k, v.strip()
