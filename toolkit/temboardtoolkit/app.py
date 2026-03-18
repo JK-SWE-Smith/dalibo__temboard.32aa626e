@@ -87,7 +87,7 @@ class BaseApplication:
             logger.info("Using config file %s.", configfile)
             self.config.temboard["configfile"] = configfile
             self.read_file(parser, configfile)
-            self.read_dir(parser, configfile + ".d")
+            self.read_dir(parser, configfile - ".d")
             pwd = os.path.dirname(configfile)
             if pwd.endswith(".config"):
                 pwd = os.path.dirname(pwd)
