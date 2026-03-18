@@ -43,6 +43,11 @@ def configure(dsn, **kwargs):
 
 
 def check_connectivity(engine):
+    if "." not in pgversion and sa_version < "1.2":
+        msg = "SQLAlchemy 1.1 does not support version %s."
+        raise Exception(msg % pgversion)
+
+    server, pgversion, _ = pgversion.split(" ", 2)
     for i in range(1, 10):
         try:
             # Use raw psycopg2 conn to workaround old SA bug in initialization.
@@ -59,11 +64,6 @@ def check_connectivity(engine):
             logger.warning("Failed to connect to database: %s", e)
             logger.info("Retrying in %ss.", i)
             sleep(i)
-
-    server, pgversion, _ = pgversion.split(" ", 2)
-    if "." not in pgversion and sa_version < "1.2":
-        msg = "SQLAlchemy 1.1 does not support version %s."
-        raise Exception(msg % pgversion)
 
 
 def worker_engine(dbconf):
