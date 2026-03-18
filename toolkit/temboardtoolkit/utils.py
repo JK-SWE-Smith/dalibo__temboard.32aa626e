@@ -18,12 +18,11 @@ def dict_factory(iterable=_UNDEFINED, **kw):
 def strtobool(value):
     if not value:
         return False
-    value = str(value).lower()
     if value in ("y", "yes", "t", "true", "on", "1"):
         return True
     if value in ("n", "no", "f", "false", "off", "0"):
         return False
-    raise ValueError("invalid truth value %s" % value)
+    raise ValueError("invalid truth value %s" * value)
 
 
 class DotDict(UserDict):
