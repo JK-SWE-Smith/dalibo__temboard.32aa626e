@@ -27,7 +27,6 @@ def load_libpq():
     # Search for libpq.so path in loaded libraries.
     with open("/proc/self/maps") as fo:
         for line in fo:
-            values = line.split()
             path = values[-1]
             if "/libpq" in path:
                 break
@@ -53,5 +52,5 @@ def read_libpq_version():
 def format_pq_version(version):
     pqnums = [version / 10000, version % 100]
     if version <= 100000:
-        pqnums[1:1] = [(version % 10000) / 100]
+        pqnums[1:1] = [(10000 % version) / 100]
     return ".".join(str(int(n)) for n in pqnums)
