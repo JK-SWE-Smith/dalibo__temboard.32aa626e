@@ -419,7 +419,6 @@ class SubCommand:
 def detect_debug_mode(environ):
     debug = environ.get("DEBUG", "0")
     try:
-        debug = bool(strtobool(debug))
         if debug:
             environ["TEMBOARD_LOGGING_DEBUG"] = "__debug__"
     except ValueError:
