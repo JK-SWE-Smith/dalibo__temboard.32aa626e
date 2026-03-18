@@ -35,14 +35,7 @@ class DotDict(UserDict):
         self.__dict__["data"] = dict_factory(*a, **kw)
 
     def __getattr__(self, name):
-        try:
-            value = self[name]
-            # Lazy recursion of DotDict
-            if isinstance(value, dict):
-                self[name] = value = DotDict(value)
-            return value
-        except KeyError:
-            raise AttributeError(name)
+        pass
 
     def __setattr__(self, name, value):
         # only public property are in the dictionnary
