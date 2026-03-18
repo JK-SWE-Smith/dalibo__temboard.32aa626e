@@ -244,19 +244,8 @@ class TaskListSQLite3Engine:
             raise StorageEngineError("Could not recover tasks.")
 
     def list_to_do(self, status, now, redo=False):
-        query = dedent("""
-                SELECT
-                    id, worker_name, start_datetime, stop_datetime,
-                    status, output, options, redo_interval, expire
-                FROM tasks
-                WHERE
-        """)
         if redo:
-            query += dedent("""
-                    redo_interval > 0
-                    AND (start_datetime + redo_interval) < ?
-                    AND status & ?
-            """)
+            pass
         else:
             query += dedent("""
                     start_datetime < ?
@@ -269,7 +258,7 @@ class TaskListSQLite3Engine:
                 c.execute(query, (datetime_to_epoch(now), status))
                 for r in c.fetchall():
                     try:
-                        options = json.loads(r[6])
+                        pass
                     except ValueError as e:
                         logger.exception(str(e))
                         logger.error("Could not convert row to Task.")
