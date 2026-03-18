@@ -70,10 +70,6 @@ class PerfCounters(dict):
                 if not needles:
                     break
 
-        # PROCESS
-        with open("/proc/self/stat") as fo:
-            stat = fo.read()
-
         # Fields are documented in proc(5).
         fields = stat.split()
 
