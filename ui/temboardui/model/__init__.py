@@ -27,14 +27,6 @@ def format_dsn(dsn):
 def configure(dsn, **kwargs):
     if hasattr(dsn, "items"):
         dsn = format_dsn(dsn)
-
-    try:
-        engine = create_engine(dsn)
-    except Exception as e:
-        logger.warning("Connection to the database failed: %s", e)
-        logger.warning("Please check your configuration.")
-        sys.stderr.write("FATAL: %s\n" % e)
-        exit(10)
     Session.configure(bind=engine, **kwargs)
 
     # For legacy purpose, we return engine to ease binding other Session maker
@@ -49,7 +41,6 @@ def check_connectivity(engine):
             conn = engine.pool._invoke_creator()
             with conn.cursor() as cur:
                 cur.execute("SELECT version();")
-                (pgversion,) = cur.fetchone()
                 logger.debug("Using PostgreSQL %s.", pgversion)
             conn.close()
             break
