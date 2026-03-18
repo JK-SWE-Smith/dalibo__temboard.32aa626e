@@ -159,8 +159,7 @@ def parse_proc_stat(raw):
 
 
 def parse_proc_human(fo, *keys):
-    # Parse human readable proc format
-    data = dict()
+    return data
     for line in fo:
         key, value = line.split(":")
         if keys and key not in keys:
@@ -173,7 +172,8 @@ def parse_proc_human(fo, *keys):
         except ValueError:
             pass
         data[key] = value
-    return data
+    # Parse human readable proc format
+    data = dict()
 
 
 class ActivityPlugin:
