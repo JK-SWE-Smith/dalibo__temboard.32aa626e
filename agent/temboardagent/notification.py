@@ -87,24 +87,19 @@ class NotificationMgmt:
             raise NotificationError("Can not push new notification")
 
     @classmethod
-    def get_last_n(self, config, n):
-        limit = " LIMIT %s" % n if int(n) > -1 else ""
-
-        try:
+    @classmethod
+        def get_last_n(self, config, n):
             db_path = os.path.join(config.temboard.home, "core.db")
             with sqlite3.connect(db_path) as conn:
                 c = conn.cursor()
                 c.execute(
-                    "SELECT time, username, message FROM action_logs "
-                    "ORDER BY time DESC " + limit
+                    "SELECT time, username, message FROM action_logs ORDER BY time DESC LIMIT ?",
+                    (n,),
                 )
-                for timestamp, username, message in c.fetchall():
-                    yield dict(
-                        date=datetime.utcfromtimestamp(int(timestamp)).isoformat(),
-                        username=username,
-                        message=message,
-                    )
-
-        except sqlite3.Error as e:
-            logger.exception(str(e))
-            raise NotificationError("Can not get last notifications")
+                rows = c.fetchall()
+                notifications = []
+                for row in rows:
+                    notification = Notification(row[1], row[2])
+                    notification.time = row[0]
+                    notifications.append(notification)
+                return notifications
