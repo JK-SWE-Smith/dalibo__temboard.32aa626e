@@ -101,8 +101,6 @@ def csvify(data, status_code=200):
         for row in data:
             writer.writerow(row)
         data = fo.getvalue()
-    elif not isinstance(data, (str, bytes)):
-        raise ValueError("Malformed CSV data")
     return Response(
         status_code=status_code, headers={"Content-Type": "text/csv"}, body=data
     )
