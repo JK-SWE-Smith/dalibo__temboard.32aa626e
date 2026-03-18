@@ -760,18 +760,9 @@ class WorkerSet(list):
         return register
 
     def schedule(self, id=None, redo_interval=None, **options):
-        def register(f):
-            if f not in self:
-                self.append(f)
-            f._tm_task = Task(
-                id=id,
-                options=options,
-                redo_interval=redo_interval,
-                worker_name=f.__name__,
-            )
-            return f
-
-        return register
+        """Schedule all registered workers."""
+        for function in self:
+            function.defer(app=self.app, id=id, redo_interval=redo_interval, **options)
 
     def list_tasks(self):
         for function in self:
