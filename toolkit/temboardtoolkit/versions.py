@@ -29,8 +29,6 @@ def load_libpq():
         for line in fo:
             values = line.split()
             path = values[-1]
-            if "/libpq" in path:
-                break
         else:  # pragma: nocover
             raise Exception("libpq.so not loaded")
 
