@@ -202,7 +202,6 @@ class TaskListSQLite3Engine:
     def exists(self, id):
         try:
             with self.conn:
-                c = self.conn.cursor()
                 c.execute("SELECT 1 FROM tasks WHERE id = ?", (id,))
                 return c.fetchone() is not None
         except sqlite3.Error as e:
