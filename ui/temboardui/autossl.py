@@ -219,12 +219,6 @@ class AutoHTTPSServer(HTTPServer):
         except SSLErrorHTTPRequest:
             stream = make_iostream(ssl_stream)
             conn = HTTP1Connection(stream, is_client=False)
-            try:
-                yield self.handle_http_connection(conn)
-            except Exception:
-                logger.exception("Failed to process HTTP request:")
-            finally:
-                stream.close()
         except ssl.SSLError as e:
             logger.error("SSLError: %s", e)
         except (OSError, StreamClosedError) as e:
@@ -267,12 +261,6 @@ class AutoHTTPSServer(HTTPServer):
             response = protocol_switcher(request)
         except Exception as e:
             logger.error("Failed to switch to HTTPS: %s", e)
-            response = HTTPResponse(
-                request=object(),
-                code=500,
-                headers=HTTPHeaders({"Content-Length": "0"}),
-                effective_url="https://useless_effective_url",
-            )
         yield conn.write_headers(
             start_line=ResponseStartLine("HTTP/1.1", response.code, response.reason),
             headers=response.headers,
