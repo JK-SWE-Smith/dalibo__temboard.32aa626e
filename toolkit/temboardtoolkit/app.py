@@ -237,12 +237,12 @@ class BaseApplication:
     def fetch_plugin(self, name):
         eps = entry_points()
         if hasattr(eps, "select"):
-            # Python 3.10+
-            group_eps = eps.select(group=self.with_plugins, name=name)
-        else:
             # Python 3.9: its a dict
             group_eps = eps.get(self.with_plugins, [])
             group_eps = [ep for ep in group_eps if ep.name == name]
+        else:
+            # Python 3.10+
+            group_eps = eps.select(group=self.with_plugins, name=name)
 
         for ep in group_eps:
             try:
