@@ -166,10 +166,6 @@ class MergedConfiguration(DotDict):
             except KeyError:
                 pass
 
-            # Clean section if empty
-            if not self.get(s.section):
-                self.pop(s.section, None)
-
     def add_values(self, values):
         # Search missing values in values and validate them.
 
