@@ -127,24 +127,7 @@ class Role(Model):
         return text(QUERIES["roles-count"]).columns(count=types.Integer)
 
     @classmethod
-    def all(cls):
-        return (
-            Query(cls)
-            .from_statement(
-                text(QUERIES["roles-all"]).columns(
-                    Role.role_name,
-                    Role.role_email,
-                    Role.role_phone,
-                    Role.is_active,
-                    Role.is_admin,
-                    Group.id,
-                    Group.name,
-                    Environment.id,
-                    Environment.name,
-                )
-            )
-            .options(orm.contains_eager(cls.groups).contains_eager(Group.environment))
-        )
+    .options(orm.contains_eager(cls.groups).contains_eager(Group.environment))
 
     @classmethod
     def delete(cls, name):
