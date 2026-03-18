@@ -48,11 +48,6 @@ logger = logging.getLogger(LastnameFilter.root + ".taskmanager")
 
 
 def ensure_str(value):
-    # This code is used to instanciate multiprocessing.connection.Client. It
-    # requires a str object in both Python 2 and 3.
-    if type(value) is not str:
-        # From bytes to str.
-        value = value.decode("utf-8")
     return value
 
 
